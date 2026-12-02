@@ -9,15 +9,21 @@
 
 口径：**"根据需求修改对应功能后的第一版"之前的那一次 = 变更前；那一版本身 = 变更后第一版。**
 
-从 git 历史看，对抗组 2026-11-25 交付需求与验收样本（`1cb0d42`），
-本组收到后**第一版功能修改**是紧接其后的 `6a6538a`（规则包 0.1.7：修 E3 四条确认缺陷
-F-01/02/03/05、实施 CHG-005、落 CHG-004 范围修正）。这两个提交直接相邻（父提交关系），
-是干净的变更分界线。
+对抗组的 change 是**口述转达后由本组实施**的（不是对抗组 git 提交），所以按"功能实际改动"定位，
+不按对方提交的时间点定位。git 历史里对抗组 E2 的 CHG-004（R-PERM-01 跨方法链功能门）
+有两次相关改动，必须分清：
+
+| commit | 内容 | 是不是"根据需求改功能" |
+|---|---|---|
+| `6a6538a`（0.1.7） | 修 E3 Finding F-01/02/03/05、CHG-005 权限标签补全、CHG-004 **范围修正与边界声明** | 否——`impact-map.md` CHG-004 原文："V-1 升为已确认的功能门当时**未做**"；这一版只补了 `missing_evidence` 声明 |
+| `3c7a371`（0.1.8） | `r_perm_01.py` **+107 行**：跨方法 Runnable 链解析（调度点 → `Runnable.run()` → 目标方法 → `const-class` 组件 → 敏感 API），V-1 待复核 → 已确认 | **是**——这是根据对抗组 change 要求真正改功能的**第一版** |
+
+因此前后快照取 `3c7a371` 及其直接父提交（两者相邻，无中间提交干扰）：
 
 | 时点 | commit | 分支 | 规则包 | 说明 |
 |---|---|---|---|---|
-| 变更前（收到需求、尚未改功能） | `1cb0d42`（2026-11-25） | `e2-change-before` | 0.1.6 | 对抗组交付 F-01/02/03/05 脚本、F-04 复测、E2 验收样本；本组功能尚未改动 |
-| 变更后（改功能第一版） | `6a6538a`（2026-11-26） | `e2-change-after` | 0.1.7 | 根据对抗组需求改功能的第一版：`r_perm_01.py`、`axml.py`、`channel_b.py`、`fusion.py`、规则表等；93 单测、84/84、校准 6/6 |
+| 变更前（功能未改） | `9c99e97`（2026-11-26） | `e2-change-before` | 0.1.7 | 签署台账对抗组栏填写；跨方法链功能尚未实现 |
+| 变更后（改功能第一版） | `3c7a371`（2026-11-27） | `e2-change-after` | 0.1.8 | CHG-006 跨方法链升档实施；`r_perm_01.py` +107 行、`fusion.py` 结构事实第三态；V-1 升"已确认" |
 
 两个分支都已推到 `origin`，对抗组/教师可直接 checkout 对比，不必从 main 翻历史。
 
@@ -25,30 +31,30 @@ F-01/02/03/05、实施 CHG-005、落 CHG-004 范围修正）。这两个提交�
 
 `git diff e2-change-before e2-change-after` 的核心功能变化：
 
-- **R-PERM-01**（`core/rules/perm/r_perm_01.py`）：调度目标能力边界声明（F-05）；
-- **R-MAN-02**（`core/rules/man/r_man_02.py`）：`uses-permission-sdk-23` 权限标签补全（CHG-005 / F-02）；
-- **R-MAN-05**（`core/rules/man/r_man_05.py`）：敏感广播判定修正；
-- **通道 B / 融合层**（`channel_b.py`、`fusion.py`、`rules/common.py`）：B1 降级方向与误报判定对齐（F-01/03）；
-- **规则包**：0.1.6 → 0.1.7（`registry.py`）；
-- **质量门**：93 单测、84 判点一致 84、K-1~K-6 6/6。
+- **R-PERM-01**（`core/rules/perm/r_perm_01.py`，+107 行）：跨方法 Runnable 链解析——调度点 →
+  匿名 `Runnable.run()` → 静态 invoke 目标方法（剥 `-$$Nest$m` bridge）→ `const-class` 组件 → 敏感 API；
+  限 2 跳，遇 `invoke-interface`/反射即停；
+- **融合层**（`core/fusion.py`，+34 行）：`pin_evidence` 第三态 `structural`——结构已核对、意图未证实，
+  不升档、不冒充规则结论；
+- **规则包**：0.1.7 → 0.1.8（`registry.py`）；
+- **配套**：6 个 0.1.8 新正本、CHG-006 提案与轮换周期 2、对抗组验收留痕。
 
-即：对抗组提的"某项功能要改"，在第一版里落到具体规则实现与版本 bump 上，
-前后两个 commit 直接相邻，没有中间提交干扰对比。
+质量门：94 单测、84 判点一致 84、双模式校准各 6/6。
 
 ## 3. 对比命令（给复核者）
 
 ```bash
-git checkout e2-change-before     # 变更前：收到需求、功能未改
-git checkout e2-change-after      # 变更后：改功能的第一版（0.1.7）
+git checkout e2-change-before     # 变更前：功能未改（0.1.7）
+git checkout e2-change-after      # 变更后：改功能第一版（0.1.8 跨方法链）
 git diff e2-change-before e2-change-after --stat
-git diff e2-change-before e2-change-after -- core/rules/ core/registry.py
+git diff e2-change-before e2-change-after -- core/rules/perm/r_perm_01.py core/fusion.py core/registry.py
 ```
 
 ## 4. 说明
 
 - 两个分支是**只读快照**，不在其上继续开发；后续改动都在 main；
-- 本留档只钉"收到对抗组需求 → 第一版功能修改"这一个变更点的前后，
-  后续 CHG-006（0.1.8 跨方法链）与对抗组验收（V-2bis）都在 main 上，另有记录；
-- 不改写历史、不补造变更前的实现——变更前本来就没有这些修改，这是事实；
+- 本留档只钉"对抗组 change → 第一版功能修改"这一个变更点；
+  更早的 0.1.7（E3 缺陷修复）与之后的对抗组验收（V-2bis）都不在这个变更点内；
+- 不改写历史、不补造变更前的实现——变更前本来就没有跨方法链，这是事实；
 - 本说明只回答"看哪、怎么比"：变更请求看 `e2_change_relay.md`，影响与回归看 `impact-map.md`，
   验收结论看 `e2_acceptance_samples.md` 与 `reply_v2_deviation.md`。
