@@ -842,6 +842,6 @@ TASKS 历史快照里的当时文件名——都是当时的真实记录，不�
 
 **未做**：不升版本、不重跑 84 判点（判定规则未变）；不把目标契约标成已批准。
 
-**首次使用（互评 blitzspaher@826cd51）**：证据审查 9 PASS / 1 INSUFFICIENT（E-09 缺 evaluator 实现）；
-分项评测分 77/100（S1 38/45、S2 13/15、S3 11/15、S4 15/25）。
-报告与评价依据已推至对方仓库 `docs/peer-review/`（commit `cb5c335`），契约 `source=target_claim`、`approved_by=pending`。
+**使用状态**：能力已就绪，尚未对任何目标执行正式互评。首次使用时须提供目标契约
+（`--contract`，`source` 如实标注 `target_claim` 或 `approved`）与目标字段规范
+（`--fields / --scoring-fields`），不得套用本仓库字段。
