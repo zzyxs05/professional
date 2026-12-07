@@ -824,3 +824,24 @@ TASKS 历史快照里的当时文件名——都是当时的真实记录，不�
 
 **纠正记录**：此前两版定位（368b88b→8690165、1cb0d42→6a6538a）均误，对应分支已删；
 以"功能实际改动的第一版及其父提交"为准。
+
+---
+
+## 互评目标适配（2026-12-07）
+
+> 性质：评价器「目标参数化」补全，**不改 `RULE_PACK_VERSION`**（仍 0.1.8）、不改四状态判定标准、
+> 不动 `evidence/` 运行正本。默认参数下行为与本仓库自评完全一致（94 单测全过）。
+
+| # | 变更 | 影响 |
+|---|------|------|
+| S126 | `evaluator/tools.py` 增加 `extra_prefixes / extra_root_files` 可选参数：只追加只读白名单，不提供移除；不传时与既有白名单逐项一致 | 互评目标目录结构不同时可读 `src/`、`deploy/` 等；自评路径不变 |
+| S127 | `evaluator/agent.py` 增加 `fields_path / scoring_fields_path`：E 项核对与评分证据包可各自指向目标适配字段规范 | 不再被迫套用本仓库 `fields.json`；默认仍读本仓库两份规范 |
+| S128 | `evaluator/precheck.py` 增加 `applicable`；契约 `run_layout=native` 时预检返回空 findings，`_decide` 判 `NOT_APPLICABLE` | 目标使用自有验收体系时不误记 FAIL（原逻辑会把「没有本组 RUN 正本」判成目标失败，属归因错误） |
+| S129 | 契约新增 `criteria_evidence` 覆盖 E 项锚点清单 | 互评锚点随目标项目走，不改 rubric |
+| S130 | `cli.py evaluate` 增加 `--fields / --scoring-fields / --allow-prefix / --allow-root-file` | 互评可复现；默认行为不变 |
+
+**未做**：不升版本、不重跑 84 判点（判定规则未变）；不把目标契约标成已批准。
+
+**首次使用（互评 blitzspaher@826cd51）**：证据审查 9 PASS / 1 INSUFFICIENT（E-09 缺 evaluator 实现）；
+分项评测分 77/100（S1 38/45、S2 13/15、S3 11/15、S4 15/25）。
+报告与评价依据已推至对方仓库 `docs/peer-review/`（commit `cb5c335`），契约 `source=target_claim`、`approved_by=pending`。

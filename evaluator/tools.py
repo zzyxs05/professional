@@ -48,7 +48,7 @@ class RestrictedTools(object):
     }
 
     def __init__(self, owner_root, target_root, run_id, contract, mode, budget,
-                 run_dir=None):
+                 run_dir=None, extra_prefixes=None, extra_root_files=None):
         self.owner_root = owner_root
         self.target_root = target_root
         self.run_id = check_run_id(run_id)
@@ -59,6 +59,13 @@ class RestrictedTools(object):
         self.contract = contract
         self.mode = mode
         self.budget = budget
+        # 目标适配：互评时目标项目目录结构与本仓库不同，只允许「追加」白名单，
+        # 不提供「移除」；不传时与既有 ALLOWED_PREFIXES / ALLOWED_ROOT_FILES 完全一致。
+        self.allowed_prefixes = tuple(ALLOWED_PREFIXES) + tuple(
+            (p if p.endswith('/') else p + '/') for p in (extra_prefixes or ()))
+        self.allowed_root_files = frozenset(ALLOWED_ROOT_FILES) | frozenset(
+            extra_root_files or ())
+        self.allowed_dirs = frozenset(p.rstrip('/') for p in self.allowed_prefixes)
 
     # ------------------------------------------------------------ 权限边界
     def _safe_path(self, rel):
@@ -68,15 +75,15 @@ class RestrictedTools(object):
         rel = rel.replace('\\', '/').lstrip('/')
         if '..' in rel.split('/'):
             return None
-        if rel.startswith('.') and rel not in ALLOWED_ROOT_FILES:
+        if rel.startswith('.') and rel not in self.allowed_root_files:
             return None
         # 白名单目录本身（docs / review / evaluator …）允许列出，模型才知道去哪找证据；
         # 只有既不是根文件、也不是白名单目录的裸名字才拒绝。
         bare_dir = rel.rstrip('/')
-        if '/' not in rel and rel not in ALLOWED_ROOT_FILES \
-                and bare_dir not in _ALLOWED_DIRS:
+        if '/' not in rel and rel not in self.allowed_root_files \
+                and bare_dir not in self.allowed_dirs:
             return None
-        if '/' in rel and not rel.startswith(ALLOWED_PREFIXES):
+        if '/' in rel and not rel.startswith(self.allowed_prefixes):
             return None
         # 外部直传合成 RUN 时，把 evidence/<run_id>/ 前缀重定向到该目录：
         # 字段规范的 evidence/{{run_id}}/... 模板才指得到夹具文件。

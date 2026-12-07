@@ -292,7 +292,11 @@ def cmd_evaluate(args):
                            use_llm=args.llm,
                            max_model_calls=args.max_model_calls,
                            out_dir=args.out_dir,
-                           want_html=not args.no_html)
+                           want_html=not args.no_html,
+                           fields_path=args.fields,
+                           scoring_fields_path=args.scoring_fields,
+                           extra_prefixes=args.allow_prefix,
+                           extra_root_files=args.allow_root_file)
     except BadRunId as e:
         print('[error] %s' % e)
         return 2
@@ -384,6 +388,17 @@ def main(argv=None):
                       help='回填评分模式：指定要更新的 EVAL JSON')
     p_ev.add_argument('--scores-file', default=None, metavar='SCORES_JSON',
                       help='配合 --apply-scores：harness 给出的分数文件')
+    p_ev.add_argument('--fields', default=None, metavar='FIELDS_JSON',
+                      help='目标适配字段规范（互评必填：目标项目自己的字段规范；'
+                           '默认读本仓库 fields.json）')
+    p_ev.add_argument('--allow-prefix', action='append', default=None,
+                      metavar='PREFIX',
+                      help='追加只读白名单目录前缀（可重复；只加不减，'
+                           '用于目标项目目录结构与本仓库不同的互评）')
+    p_ev.add_argument('--allow-root-file', action='append', default=None,
+                      metavar='FILE', help='追加只读白名单根文件（可重复）')
+    p_ev.add_argument('--scoring-fields', default=None, metavar='FIELDS_JSON',
+                      help='评分证据包字段规范（默认与 --fields 同一文件）')
 
     p_sm = sub.add_parser('summary', help='B3：六样本汇总报告（模型生成，失败自动降级模板）')
     p_sm.add_argument('--out', default=None, help='输出路径（默认 review/summary.md）')

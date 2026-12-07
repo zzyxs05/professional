@@ -31,9 +31,16 @@ def _load_jsonl_ids(path):
     return ids, records
 
 
-def precheck(run_dir):
-    """返回 (findings, report, evidence_records)。findings 每项 {level, code, msg}。"""
+def precheck(run_dir, applicable=True):
+    """返回 (findings, report, evidence_records)。findings 每项 {level, code, msg}。
+
+    applicable=False 用于互评中「目标项目使用自有验收体系」的情形：
+    本组 RUN 正本（report.json / meta.json / channel_a）结构不存在，不构成目标缺陷，
+    因此不产出 FAIL，由调用方标 NOT_APPLICABLE，判定交给目标适配字段规范。
+    """
     findings = []
+    if not applicable:
+        return findings, None, {}
     report_path = os.path.join(run_dir, 'report.json')
     if not os.path.isfile(report_path):
         findings.append({'level': 'FAIL', 'code': 'E-NO-REPORT',

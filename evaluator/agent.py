@@ -70,8 +70,15 @@ def _validate_scores(raw, max_by_id, valid_evidence_ids):
     return out
 
 
-def _decide(findings, report):
-    """机械收口：确定性预检结果决定快照级状态。"""
+def _decide(findings, report, applicable=True):
+    """机械收口：确定性预检结果决定快照级状态。
+
+    applicable=False：目标使用自有验收体系（契约 run_layout=native），
+    本组 RUN 正本结构不适用 → NOT_APPLICABLE，不得记 FAIL（那是归因错误）。
+    """
+    if not applicable:
+        return 'NOT_APPLICABLE', ('目标项目使用自有验收体系（契约 run_layout=native），'
+                                  '本组 RUN 正本预检不适用；判定以目标适配字段核对为准')
     fails = [f for f in findings if f['level'] == 'FAIL']
     if fails:
         return 'FAIL', '确定性预检发现 %d 项阻断问题' % len(fails)
@@ -196,7 +203,9 @@ class AgentLoop(object):
 
     def __init__(self, owner_root, target_root, run_id, mode='self',
                  contract_path=None, use_llm=False, max_model_calls=10,
-                 out_dir=None, now=None, want_html=True, run_dir=None):
+                 out_dir=None, now=None, want_html=True, run_dir=None,
+                 fields_path=None, extra_prefixes=None, extra_root_files=None,
+                 scoring_fields_path=None):
         self.owner_root = os.path.abspath(owner_root)
         self.target_root = os.path.abspath(target_root)
         self.run_id = run_id
@@ -217,9 +226,16 @@ class AgentLoop(object):
         self.skill, self.rubric = load_skill_and_rubric()
         self.contract, self.contract_note = load_contract(
             self.owner_root, self.target_root, mode, contract_path)
+        # 目标适配（互评）：字段规范随目标项目走，不套用本仓库 fields.json。
+        # 不传时保持原有行为，读本仓库 evaluator/skills/evidence-review/fields.json。
+        self.fields_path = fields_path
+        # 评分证据包的字段规范可与 E 项核对规范分开（本仓库即 fields.json / scoring-fields.json 两件）。
+        self.scoring_fields_path = scoring_fields_path or fields_path
         self.tools = RestrictedTools(self.owner_root, self.target_root, run_id,
                                      self.contract, mode, self.budget,
-                                     run_dir=run_dir)
+                                     run_dir=run_dir,
+                                     extra_prefixes=extra_prefixes,
+                                     extra_root_files=extra_root_files)
         self.observations = []
         self.suggested_checks = []
         self.not_checked = []
@@ -404,8 +420,13 @@ class AgentLoop(object):
 
     # ------------------------------------------------------------- 收口
     def _mechanical_verdict(self):
-        findings, report, records = precheck(self.tools.run_dir)
-        snapshot_status, snapshot_reason = _decide(findings, report)
+        # 目标适配：契约声明 run_layout=native 时，目标用自有验收体系，
+        # 本组 RUN 正本预检不适用（NOT_APPLICABLE），不记 FAIL。
+        native_layout = (self.contract or {}).get('run_layout') == 'native'
+        findings, report, records = precheck(self.tools.run_dir,
+                                             applicable=not native_layout)
+        snapshot_status, snapshot_reason = _decide(findings, report,
+                                                   applicable=not native_layout)
         blocking = [f for f in findings if f['level'] == 'FAIL']
         report_version = (report or {}).get('versions', {}).get('rule_pack')
         contract_version = (self.contract or {}).get('rule_pack_version')
@@ -419,7 +440,8 @@ class AgentLoop(object):
         # T-M5-12 字段级内容核对：读真实字段，三态（match/mismatch/missing）。
         # 只读、走 RestrictedTools 白名单；只加严不放宽——字段未全符合时
         # content_checked 强制为 False，任何一项都不得仅凭"文件在"判 PASS。
-        field_result = field_check_all(load_field_spec(), self.tools, self.run_id)
+        field_result = field_check_all(load_field_spec(self.fields_path),
+                                       self.tools, self.run_id)
         self.field_check_result = field_result
         field_by_id = {c['criterion_id']: c for c in field_result['criteria']}
         self._trace('field_check', run_id=self.run_id,
@@ -433,9 +455,12 @@ class AgentLoop(object):
                               for c in field_result['criteria']])
 
         items = []
+        # 契约可为互评目标覆盖 E 项的锚点清单（目标项目路径与本仓库不同）。
+        criteria_evidence = (self.contract or {}).get('criteria_evidence') or {}
         for crit in self.rubric['criteria']:
             expected = [p.replace('evidence/RUN-*/', 'evidence/%s/' % self.run_id)
-                        for p in crit['expected_evidence']]
+                        for p in (criteria_evidence.get(crit['id'])
+                                  or crit['expected_evidence'])]
             listing = self.tools.list_evidence(expected)
             missing = [it['path'] for it in listing['items'] if not it['exists']]
             rejected = [it['path'] for it in listing['items'] if not it.get('allowed', True)]
@@ -452,8 +477,11 @@ class AgentLoop(object):
             # 机械层能核到的最深程度：引用/版本/结构由 verify_claims 统一核对，
             # 叠加字段级内容核对。原先只给 E-05 开口，导致上层 any(INSUFFICIENT)
             # 恒真、PASS 永不可达，与总档 A-08「四状态」不符。
+            # native 布局：本组 RUN 预检不适用，快照层视为不构成阻断；
+            # 其余情形仍要求快照预检 PASS，避免放宽既有判定。
+            snapshot_ok = True if native_layout else (snapshot_status == 'PASS')
             content_checked = bool(mechanically_checked
-                                   and snapshot_status == 'PASS'
+                                   and snapshot_ok
                                    and not missing and not rejected
                                    and field_ok)
             if self.contract is None and self.mode == 'peer':
@@ -579,7 +607,8 @@ class AgentLoop(object):
         self.evidence_pack = build_from_project(
             self.target_root,
             context={'run_id': self.run_id, 'target': self.target_root},
-            rubric=self.rubric)
+            rubric=self.rubric,
+            fields_path=self.scoring_fields_path)
         self._trace('evidence_pack_ready',
                     subcriteria=len(self.evidence_pack['subcriteria']))
         if not self.use_llm:
@@ -730,11 +759,15 @@ class AgentLoop(object):
 
 def run_agent(owner_root, target_root, run_id, mode='self', contract_path=None,
               use_llm=False, max_model_calls=10, out_dir=None, want_html=True,
-              run_dir=None):
+              run_dir=None, fields_path=None, extra_prefixes=None,
+              extra_root_files=None, scoring_fields_path=None):
     return AgentLoop(owner_root, target_root, run_id, mode=mode,
                      contract_path=contract_path, use_llm=use_llm,
                      max_model_calls=max_model_calls, out_dir=out_dir,
-                     want_html=want_html, run_dir=run_dir).run()
+                     want_html=want_html, run_dir=run_dir,
+                     fields_path=fields_path, extra_prefixes=extra_prefixes,
+                     extra_root_files=extra_root_files,
+                     scoring_fields_path=scoring_fields_path).run()
 
 
 def apply_scores(eval_path, scores_path):

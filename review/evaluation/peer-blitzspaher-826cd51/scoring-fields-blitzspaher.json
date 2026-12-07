@@ -1,0 +1,239 @@
+{
+  "id": "scoring-fields-blitzspaher-826cd51-v1",
+  "version": "1.0",
+  "status": "peer_adapter（目标项目适配，未批准）",
+  "purpose": "互评专用：把课程评分框架 S1–S4 的 15 个子项挂到 blitzspaher@826cd51 的真实字段上，供 evidence_pack 收集原文片段，由 harness 看过证据后主观打分。",
+  "discipline": [
+    "本文件只声明『看什么文件、什么字段』，不含任何分数",
+    "字段来自目标仓库真实文件，不发明字段；字段缺失如实判 missing，不猜值",
+    "S4 个人能力主要靠自述与答辩：机械层只核对『有无记录』，层级标 CLAIM_ONLY，不冒充已确认",
+    "目标项目未实现课程 S3 的评价 Agent 时，S3 子项按实际证据扣分，不因『课程指引不要求 LLM 评价器』而放宽"
+  ],
+  "kinds_ref": "../../fields-blitzspaher.json",
+  "subcriteria": [
+    {
+      "subcriterion_id": "S1.需求",
+      "max": 6,
+      "evidence_refs": ["E-01"],
+      "evidence_level": "STATIC",
+      "note": "需求文档结构、MUST 条目、变更登记",
+      "fields": [
+        {"id": "SC-S1-01-F1", "path": "docs/1需求文档.md", "kind": "text_all",
+         "expect": ["## 0. 编写约定", "## 1. 功能需求（FR）", "FR-TASK-01 (MUST)", "## 3. 非功能需求"],
+         "note": "需求文档结构与 MUST 条目"},
+        {"id": "SC-S1-01-F2", "path": "docs/0项目定义与实施边界.md", "kind": "text_all",
+         "expect": ["实施边界"], "note": "上位边界文档"},
+        {"id": "SC-S1-01-F3", "path": "docs/1.1需求变更记录.md", "kind": "text_all",
+         "expect": ["CR-001", "CR-004"], "note": "需求变更登记"}
+      ]
+    },
+    {
+      "subcriterion_id": "S1.架构与约束",
+      "max": 5,
+      "evidence_refs": ["E-02"],
+      "evidence_level": "STATIC",
+      "note": "规格索引、分层与依赖方向、单一事实来源",
+      "fields": [
+        {"id": "SC-S1-02-F1", "path": "docs/2规格/00-索引.md", "kind": "text_all",
+         "expect": ["## 2. 需求 → 规格 → 验收 对照表", "FR-TASK-01", "R1"],
+         "note": "需求→规格→验收对照表"},
+        {"id": "SC-S1-02-F2", "path": "docs/2规格/01-分层与模块.md", "kind": "text_all",
+         "expect": ["## 1. 六层职责", "## 3. 依赖方向（单向，不可逆）", "## 4. 单一事实来源"],
+         "note": "分层、依赖方向、单一事实来源"},
+        {"id": "SC-S1-02-F3", "path": "docs/2规格", "kind": "dir_min", "min": 10,
+         "note": "规格章节数量"}
+      ]
+    },
+    {
+      "subcriterion_id": "S1.功能与安全验证",
+      "max": 14,
+      "evidence_refs": ["E-05"],
+      "evidence_level": "STATIC",
+      "note": "可执行测试入口、用例数量、功能/安全验收、约束条目",
+      "fields": [
+        {"id": "SC-S1-03-F1", "path": "src/pi-pentest/package.json", "kind": "json_eq",
+         "lhs": "scripts.test", "const": "node test/run-all.mjs", "note": "测试入口脚本"},
+        {"id": "SC-S1-03-F2", "path": "src/pi-pentest/test", "kind": "dir_min", "min": 20,
+         "note": "测试用例文件数量"},
+        {"id": "SC-S1-03-F3", "path": "docs/3验收/02-功能验收R1-R5.md", "kind": "text_all",
+         "expect": ["R1", "R5"], "note": "功能验收 R1–R5"},
+        {"id": "SC-S1-03-F4", "path": "docs/3验收/03-安全验收R7-R10.md", "kind": "text_all",
+         "expect": ["R7", "R10"], "note": "安全验收 R7–R10"},
+        {"id": "SC-S1-03-F5", "path": "docs/3验收/06-约束条目.md", "kind": "text_all",
+         "expect": ["C01", "C43"], "note": "约束条目 C01–C43"}
+      ]
+    },
+    {
+      "subcriterion_id": "S1.变化修复",
+      "max": 8,
+      "evidence_refs": ["E-06"],
+      "evidence_level": "STATIC",
+      "note": "CR-004 需求卡、变更登记、周志留痕、变更章程",
+      "fields": [
+        {"id": "SC-S1-04-F1", "path": "docs/change/CR-004-目标身份解析一致性.md", "kind": "file_exists",
+         "note": "本轮 Change 需求卡"},
+        {"id": "SC-S1-04-F2", "path": "docs/1.1需求变更记录.md", "kind": "text_all",
+         "expect": ["CR-001", "CR-004"], "note": "变更记录含影响范围与响应"},
+        {"id": "SC-S1-04-F3", "path": "docs/weeklyLog", "kind": "dir_min", "min": 10,
+         "note": "周志留痕数量"},
+        {"id": "SC-S1-04-F4", "path": "docs/5工程变更章程.md", "kind": "text_all",
+         "expect": ["## 1. 更新类型分类"], "note": "变更类型与验收要求"}
+      ]
+    },
+    {
+      "subcriterion_id": "S1.交接发布",
+      "max": 8,
+      "evidence_refs": ["E-07"],
+      "evidence_level": "STATIC",
+      "note": "部署入口、编排、代码 README、构建指引",
+      "fields": [
+        {"id": "SC-S1-05-F1", "path": "deploy/README.md", "kind": "file_exists", "note": "部署入口文档"},
+        {"id": "SC-S1-05-F2", "path": "deploy/docker-compose.yml", "kind": "file_exists", "note": "可复现启动编排"},
+        {"id": "SC-S1-05-F3", "path": "src/pi-pentest/README.md", "kind": "file_exists", "note": "代码侧 README"},
+        {"id": "SC-S1-05-F4", "path": "docs/11.4构建指引.txt", "kind": "file_exists", "note": "构建指引"}
+      ]
+    },
+    {
+      "subcriterion_id": "S1.治理",
+      "max": 4,
+      "evidence_refs": ["E-04"],
+      "evidence_level": "STATIC",
+      "note": "AI 协作硬约束、工作包与关键路径、变更章程",
+      "fields": [
+        {"id": "SC-S1-06-F1", "path": "AGENTS.md", "kind": "text_all",
+         "expect": ["## 3. AI 协作硬约束", "### 3.1 流程纪律：先方案，后编码"], "note": "AI 协作硬约束"},
+        {"id": "SC-S1-06-F2", "path": "docs/4工作项与路线图.md", "kind": "text_all",
+         "expect": ["## 4. 工作包清单", "## 5. 关键路径"], "note": "工作包与关键路径"},
+        {"id": "SC-S1-06-F3", "path": "docs/5工程变更章程.md", "kind": "text_all",
+         "expect": ["## 1. 更新类型分类"], "note": "变更章程"}
+      ]
+    },
+    {
+      "subcriterion_id": "S2.工程实验与取舍",
+      "max": 15,
+      "evidence_refs": ["E-08"],
+      "evidence_level": "STATIC",
+      "note": "2×2 因子实验设计、四组执行、实验附录、验证记录",
+      "fields": [
+        {"id": "SC-S2-01-F1", "path": "docs/3验收/07-知识消融实验设计.md", "kind": "text_all",
+         "expect": ["2×2", "A / B / C / D 四组各 10 题", "效应量"],
+         "note": "2×2 因子实验设计与四组执行状态"},
+        {"id": "SC-S2-01-F2", "path": "docs/3验收/05-实验附录.md", "kind": "file_exists",
+         "note": "实验附录与结果登记"},
+        {"id": "SC-S2-01-F3", "path": "docs/verify", "kind": "dir_min", "min": 20,
+         "note": "验证记录数量"}
+      ]
+    },
+    {
+      "subcriterion_id": "S3.适配",
+      "max": 4,
+      "evidence_refs": ["E-09"],
+      "evidence_level": "STATIC",
+      "note": "判定函数、四态词汇；课程 S3 要求的评价 Agent 目录",
+      "fields": [
+        {"id": "SC-S3-01-F1", "path": "docs/3验收/01-总则-判定函数.md", "kind": "text_all",
+         "expect": ["判定函数", "有效证据", "INSUFFICIENT_EVIDENCE"], "note": "判定函数与四态词汇"},
+        {"id": "SC-S3-01-F2", "path": "docs/3验收/00-索引.md", "kind": "text_all",
+         "expect": ["PASS", "FAIL", "INSUFFICIENT_EVIDENCE", "NOT_APPLICABLE"], "note": "四状态判定词汇表"},
+        {"id": "SC-S3-01-F3", "path": "evaluator", "kind": "dir_min", "min": 1,
+         "note": "评价 Agent 实现目录（课程 S3）；目标未提供则 missing"}
+      ]
+    },
+    {
+      "subcriterion_id": "S3.校准与错误分析",
+      "max": 5,
+      "evidence_refs": ["E-09"],
+      "evidence_level": "STATIC",
+      "note": "无效调用归因码（I0–I4）、误报/未识别单列、四组实验的错误分析",
+      "fields": [
+        {"id": "SC-S3-02-F1", "path": "docs/3验收/01-总则-判定函数.md", "kind": "text_all",
+         "expect": ["I0", "I3"], "note": "无效调用归因码"},
+        {"id": "SC-S3-02-F2", "path": "docs/3验收/07-知识消融实验设计.md", "kind": "text_all",
+         "expect": ["半命中与误报必须单列"], "note": "误报/半命中单列要求"},
+        {"id": "SC-S3-02-F3", "path": "docs/verify/2026-11-29-验收侧过程全景总表.md", "kind": "file_exists",
+         "note": "验收侧过程全景总表"}
+      ]
+    },
+    {
+      "subcriterion_id": "S3.实际复核",
+      "max": 4,
+      "evidence_refs": ["E-09"],
+      "evidence_level": "STATIC",
+      "note": "P14 最终判定、端到端验收、验收过程记录",
+      "fields": [
+        {"id": "SC-S3-03-F1", "path": "docs/verify/2026-11-30-P14最终判定.md", "kind": "file_exists",
+         "note": "P14 最终判定记录"},
+        {"id": "SC-S3-03-F2", "path": "docs/3验收/04-新增验收P1-P14.md", "kind": "text_all",
+         "expect": ["P14"], "note": "P1–P14 新增验收"},
+        {"id": "SC-S3-03-F3", "path": "docs/verify/2026-12-03-P15-P16端到端验收.md", "kind": "file_exists",
+         "note": "P15/P16 端到端验收记录"}
+      ]
+    },
+    {
+      "subcriterion_id": "S3.权限隐私",
+      "max": 2,
+      "evidence_refs": ["E-10"],
+      "evidence_level": "STATIC",
+      "note": "授权与越界约束、凭据忽略规则、默认拒绝权限模型",
+      "fields": [
+        {"id": "SC-S3-04-F1", "path": "AGENTS.md", "kind": "text_all",
+         "expect": ["授权", "越界"], "note": "授权与越界约束"},
+        {"id": "SC-S3-04-F2", "path": ".gitignore", "kind": "file_exists", "note": "凭据/产物忽略规则"},
+        {"id": "SC-S3-04-F3", "path": "docs/2规格/09-工具权限模型.md", "kind": "text_all",
+         "expect": ["默认拒绝"], "note": "工具权限模型默认拒绝"}
+      ]
+    },
+    {
+      "subcriterion_id": "S4.路径解释",
+      "max": 8,
+      "evidence_refs": ["E-03"],
+      "evidence_level": "CLAIM_ONLY",
+      "note": "主要靠答辩与个人证据；机械层只核对 ADR/设计文档是否存在",
+      "fields": [
+        {"id": "SC-S4-01-F1", "path": "docs/ADR", "kind": "dir_min", "min": 5, "note": "ADR 数量"},
+        {"id": "SC-S4-01-F2", "path": "docs/design", "kind": "dir_min", "min": 3, "note": "设计文档数量"},
+        {"id": "SC-S4-01-F3", "path": "docs/2规格/00-索引.md", "kind": "text_all",
+         "expect": ["design/agent-refactor"], "note": "规格索引引用设计文档"}
+      ]
+    },
+    {
+      "subcriterion_id": "S4.独立小任务",
+      "max": 8,
+      "evidence_refs": [],
+      "evidence_level": "CLAIM_ONLY",
+      "note": "无机械证据，仅分工与周志自述；须独立核对",
+      "fields": [
+        {"id": "SC-S4-02-F1", "path": "docs/代码开发分工.md", "kind": "file_exists", "note": "代码分工记录"},
+        {"id": "SC-S4-02-F2", "path": "docs/协作分工安排.md", "kind": "file_exists", "note": "协作分工安排"},
+        {"id": "SC-S4-02-F3", "path": "docs/weeklyLog", "kind": "dir_min", "min": 10, "note": "个人周志留痕"}
+      ]
+    },
+    {
+      "subcriterion_id": "S4.取舍说明",
+      "max": 5,
+      "evidence_refs": ["E-03"],
+      "evidence_level": "CLAIM_ONLY",
+      "note": "主要靠答辩；机械层只核对选型 ADR 是否存在",
+      "fields": [
+        {"id": "SC-S4-03-F1", "path": "docs/ADR/ADR-001-Agent框架选型.md", "kind": "file_exists",
+         "note": "Agent 框架选型 ADR"},
+        {"id": "SC-S4-03-F2", "path": "docs/ADR/ADR-002-驱动模型选型.md", "kind": "file_exists",
+         "note": "驱动模型选型 ADR"},
+        {"id": "SC-S4-03-F3", "path": "docs/design/预算收束设计.md", "kind": "file_exists",
+         "note": "预算收束设计"}
+      ]
+    },
+    {
+      "subcriterion_id": "S4.轮换与责任",
+      "max": 4,
+      "evidence_refs": [],
+      "evidence_level": "CLAIM_ONLY",
+      "note": "仅自述；须独立核对",
+      "fields": [
+        {"id": "SC-S4-04-F1", "path": "docs/代码开发分工.md", "kind": "file_exists", "note": "代码分工记录"},
+        {"id": "SC-S4-04-F2", "path": "docs/协作分工安排.md", "kind": "file_exists", "note": "协作分工安排"},
+        {"id": "SC-S4-04-F3", "path": "docs/weeklyLog", "kind": "dir_min", "min": 10, "note": "个人周志留痕"}
+      ]
+    }
+  ]
+}
