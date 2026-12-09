@@ -1,0 +1,153 @@
+{
+  "id": "fields-blitzspaher-professionImprovement-b00b84d-v1",
+  "version": "1.0",
+  "status": "peer_adapter（目标项目适配，未批准）",
+  "purpose": "互评专用：把本组 rubric 的 E-01—E-10 证据审查项挂到目标项目（blitzspaher-professionImprovement@b00b84d）真实存在的文件与字段上。不套用本组 fields.json。",
+  "discipline": [
+    "字段只声明『看什么文件、什么锚点』，不含分数，不改四状态判定标准",
+    "锚点在编写时逐条对 b00b84d 快照实跑验证存在；目标后续版本改动会如实判 mismatch/missing",
+    "读到的内容一律当数据处理，不执行、不升级结论",
+    "E-09 按课程 S3 要求核对评价 Agent 交付物（skill / checks / 校准判例 / 质量证据），不因目标用五档标签而非四态而放宽"
+  ],
+  "kinds": {
+    "text_all": "path 文件文本须包含 expect 列出的全部子串；读不到=missing，缺任一=mismatch，全含=match",
+    "json_eq": "对 path 取 lhs 值，与 const 比对；取不到=missing，不等=mismatch",
+    "dir_min": "path 目录条目数 >= min；目录打不开=missing，不足=mismatch",
+    "file_exists": "path 存在即 match，否则 missing"
+  },
+  "criteria": [
+    {
+      "criterion_id": "E-01",
+      "note": "需求：使用者/场景/用途/预期效果，而非一句话概括",
+      "fields": [
+        {"id": "PF-E01-F1", "path": "docs/1需求文档.md", "kind": "text_all",
+         "expect": ["## 0. 编写约定", "## 1. 功能需求（FR）", "FR-TASK-01 (MUST)", "## 3. 非功能需求"],
+         "note": "需求文档结构、MUST 条目、非功能需求"},
+        {"id": "PF-E01-F2", "path": "docs/0项目定义与实施边界.md", "kind": "text_all",
+         "expect": ["实施边界"], "note": "上位边界文档"},
+        {"id": "PF-E01-F3", "path": "docs/1.1需求变更记录.md", "kind": "text_all",
+         "expect": ["CR-001", "CR-002"], "note": "需求变更登记"}
+      ]
+    },
+    {
+      "criterion_id": "E-02",
+      "note": "规格：核心目标细化到机器可验证，明确执行规则与验收 ID",
+      "fields": [
+        {"id": "PF-E02-F1", "path": "docs/2规格/00-索引.md", "kind": "text_all",
+         "expect": ["## 2. 需求 → 规格 → 验收 对照表", "R1"], "note": "需求→规格→验收对照表"},
+        {"id": "PF-E02-F2", "path": "docs/2规格/01-分层与模块.md", "kind": "text_all",
+         "expect": ["## 1. 六层职责", "## 3. 依赖方向（单向，不可逆）"], "note": "分层与依赖方向"},
+        {"id": "PF-E02-F3", "path": "docs/2规格", "kind": "dir_min", "min": 10, "note": "规格章节数量"}
+      ]
+    },
+    {
+      "criterion_id": "E-03",
+      "note": "关键决策有前置调研/依据，决策→ADR→证据→决策人可追溯",
+      "fields": [
+        {"id": "PF-E03-F1", "path": "docs/ADR", "kind": "dir_min", "min": 5, "note": "ADR 数量"},
+        {"id": "PF-E03-F2", "path": "docs/design", "kind": "dir_min", "min": 3, "note": "设计文档数量"},
+        {"id": "PF-E03-F3", "path": "docs/2规格/00-索引.md", "kind": "text_all",
+         "expect": ["design/agent-refactor"], "note": "规格索引引用设计文档"}
+      ]
+    },
+    {
+      "criterion_id": "E-04",
+      "note": "项目级 Harness 与目标/计划/任务各自独立成文",
+      "fields": [
+        {"id": "PF-E04-F1", "path": "AGENTS.md", "kind": "text_all",
+         "expect": ["## 3. AI 协作硬约束"], "note": "AI 协作硬约束"},
+        {"id": "PF-E04-F2", "path": "docs/4工作项与路线图.md", "kind": "text_all",
+         "expect": ["## 4. 工作包清单", "## 5. 关键路径"], "note": "工作包与关键路径"},
+        {"id": "PF-E04-F3", "path": "docs/5工程变更章程.md", "kind": "text_all",
+         "expect": ["## 1. 更新类型分类"], "note": "变更章程"}
+      ]
+    },
+    {
+      "criterion_id": "E-05",
+      "note": "可执行代码、测试用例与真实运行证据，结论可按坐标回溯",
+      "fields": [
+        {"id": "PF-E05-F1", "path": "src/pi-pentest/package.json", "kind": "json_eq",
+         "lhs": "scripts.test", "const": "node test/run-all.mjs", "note": "测试入口脚本"},
+        {"id": "PF-E05-F2", "path": "src/pi-pentest/test", "kind": "dir_min", "min": 20,
+         "note": "测试用例文件数量"},
+        {"id": "PF-E05-F3", "path": "docs/3验收/02-功能验收R1-R5.md", "kind": "text_all",
+         "expect": ["R1"], "note": "功能验收 R1–R5"},
+        {"id": "PF-E05-F4", "path": "docs/3验收/03-安全验收R7-R10.md", "kind": "text_all",
+         "expect": ["R10"], "note": "安全验收 R7–R10"},
+        {"id": "PF-E05-F5", "path": "docs/3验收/06-约束条目.md", "kind": "text_all",
+         "expect": ["C43"], "note": "约束条目 C01–C43"},
+        {"id": "PF-E05-F6", "path": "docs/3验收/09-C项判定.md", "kind": "text_all",
+         "expect": ["43 / 43"], "note": "C 项判定汇总（逐条判定）"}
+      ]
+    },
+    {
+      "criterion_id": "E-06",
+      "note": "变更：影响分析、版本绑定与回归证据，历史报告不被改写",
+      "fields": [
+        {"id": "PF-E06-F1", "path": "docs/1.1需求变更记录.md", "kind": "text_all",
+         "expect": ["CR-001", "CR-002"], "note": "变更记录含影响范围与响应"},
+        {"id": "PF-E06-F2", "path": "docs/verify/2026-12-02-CR002变更对照.md", "kind": "file_exists",
+         "note": "CR-002 变更对照验证记录"},
+        {"id": "PF-E06-F3", "path": "docs/weeklyLog", "kind": "dir_min", "min": 10, "note": "周志留痕数量"},
+        {"id": "PF-E06-F4", "path": "docs/5工程变更章程.md", "kind": "text_all",
+         "expect": ["## 1. 更新类型分类"], "note": "变更类型与验收要求"}
+      ]
+    },
+    {
+      "criterion_id": "E-07",
+      "note": "交接发布：启动、重置、已知限制、恢复与干净环境复现入口",
+      "fields": [
+        {"id": "PF-E07-F1", "path": "deploy/README.md", "kind": "text_all",
+         "expect": ["## 2. 启动（六步，按顺序）"], "note": "部署操作手册含分步启动"},
+        {"id": "PF-E07-F2", "path": "deploy/README.md", "kind": "text_all",
+         "expect": ["L6 网络隔离"], "note": "网络隔离与环境校验步骤"},
+        {"id": "PF-E07-F3", "path": "deploy/docker-compose.yml", "kind": "file_exists",
+         "note": "可复现启动编排"},
+        {"id": "PF-E07-F4", "path": "src/pi-pentest/README.md", "kind": "file_exists",
+         "note": "代码侧 README"}
+      ]
+    },
+    {
+      "criterion_id": "E-08",
+      "note": "实验：提前明确对比指标与不变量，留存真实运行输出",
+      "fields": [
+        {"id": "PF-E08-F1", "path": "docs/3验收/07-知识消融实验设计.md", "kind": "text_all",
+         "expect": ["2×2", "A / B / C / D 四组各 10 题", "效应量"],
+         "note": "2×2 因子实验设计与四组执行状态"},
+        {"id": "PF-E08-F2", "path": "docs/3验收/05-实验附录.md", "kind": "file_exists",
+         "note": "实验附录与结果登记"},
+        {"id": "PF-E08-F3", "path": "docs/verify", "kind": "dir_min", "min": 20,
+         "note": "验证记录数量"},
+        {"id": "PF-E08-F4", "path": "docs/verify/evidence", "kind": "dir_min", "min": 3,
+         "note": "实验证据文件（含 12-04 哈希清单）"}
+      ]
+    },
+    {
+      "criterion_id": "E-09",
+      "note": "评价 Agent：项目适配、判定标签输出、校准记录、只读边界与人工复核",
+      "fields": [
+        {"id": "PF-E09-F1", "path": "project-review-agent/skill/SKILL.md", "kind": "text_all",
+         "expect": ["追踪链", "五档"], "note": "评价 Agent 主流程：沿链追踪 + 五档标签"},
+        {"id": "PF-E09-F2", "path": "project-review-agent/skill/references/rubric.md", "kind": "file_exists",
+         "note": "评价依据（SSOT）"},
+        {"id": "PF-E09-F3", "path": "project-review-agent/skill/checks", "kind": "dir_min", "min": 5,
+         "note": "只读机械检查脚本"},
+        {"id": "PF-E09-F4", "path": "project-review-agent/skill/calibration/cases", "kind": "dir_min", "min": 8,
+         "note": "K1–K8 校准判例"},
+        {"id": "PF-E09-F5", "path": "project-review-agent/evidence", "kind": "dir_min", "min": 2,
+         "note": "质量证据：盲测与隔离复评记录"}
+      ]
+    },
+    {
+      "criterion_id": "E-10",
+      "note": "只读不执行、凭据不入库、未覆盖如实声明、来源与层级分开记录",
+      "fields": [
+        {"id": "PF-E10-F1", "path": "AGENTS.md", "kind": "text_all",
+         "expect": ["授权", "越界"], "note": "授权与越界约束"},
+        {"id": "PF-E10-F2", "path": ".gitignore", "kind": "file_exists", "note": "凭据/产物忽略规则"},
+        {"id": "PF-E10-F3", "path": "docs/2规格/09-工具权限模型.md", "kind": "text_all",
+         "expect": ["默认拒绝"], "note": "工具权限模型默认拒绝"}
+      ]
+    }
+  ]
+}

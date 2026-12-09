@@ -1,0 +1,92 @@
+{
+  "S1.需求": {
+    "score": 5,
+    "rationale": "需求文档 v0.3 分 FR/SEC/NFR/FR-MODEL 四类、MUST 条目必挂验收、独立边界文档与 CR-001—004 变更登记齐全，44 条稳定 ID 可追踪。扣 1：量化成功判据仍落在 3验收/ 层，需求条目本身只给目标与边界，不带可测阈值。",
+    "evidence_ids": ["docs/1需求文档.md", "docs/0项目定义与实施边界.md", "docs/1.1需求变更记录.md"],
+    "evidence_level": "STATIC"
+  },
+  "S1.架构与约束": {
+    "score": 5,
+    "rationale": "11 章规格覆盖分层、状态机、规划记忆、感知判定、执行控制、工具层、扩展面、报告证据、权限模型、交互；六层职责与单向依赖、单一事实来源、需求→规格→验收对照表齐全。",
+    "evidence_ids": ["docs/2规格/00-索引.md", "docs/2规格/01-分层与模块.md"],
+    "evidence_level": "STATIC"
+  },
+  "S1.功能与安全验证": {
+    "score": 13,
+    "rationale": "test 目录 43 个条目，npm test 1197 项/37 文件，运行正本 test-run-2026-11-30-closeout.txt 随仓库入库（含完整 stdout、退出码、HEAD、node 版本），R1–R5 / R7–R10 / C01–C43 判据冻结且 43/43 有逐条判定。扣 1：本评价未独立复跑，测试结论仍来自仓库内正本而非本次执行。",
+    "evidence_ids": ["src/pi-pentest/package.json", "src/pi-pentest/test/", "docs/3验收/02-功能验收R1-R5.md", "docs/3验收/03-安全验收R7-R10.md", "docs/3验收/06-约束条目.md", "docs/3验收/09-C项判定.md"],
+    "evidence_level": "STATIC"
+  },
+  "S1.变化修复": {
+    "score": 7,
+    "rationale": "CR-001—004 全部落地并各自绑定验证；CR-002 给出变更前后对照（d3044e6 → 23d0c97），两版独立解包、独立跑测试与同一份绕过探针，非引用旧结论，E3 四类 20/20。扣 1：CR-003 与 CR-004 只有实现与单测位置，未逐条给回归对照。",
+    "evidence_ids": ["docs/1.1需求变更记录.md", "docs/verify/2026-12-02-CR002变更对照.md", "docs/weeklyLog/", "docs/5工程变更章程.md"],
+    "evidence_level": "STATIC"
+  },
+  "S1.交接发布": {
+    "score": 8,
+    "rationale": "deploy/README 已重写为部署操作手册：前置条件、六步启动、每步附期望输出（6 容器、L6 隔离、正向可达、反向拒绝、代理放行、只读文件系统）、§6 重置/恢复/已知限制、§7 排错速查，配 docker-compose.yml 与代码侧 README。上一版缺的重置/恢复清单已补齐。",
+    "evidence_ids": ["deploy/README.md", "deploy/docker-compose.yml", "src/pi-pentest/README.md"],
+    "evidence_level": "STATIC"
+  },
+  "S1.治理": {
+    "score": 4,
+    "rationale": "AGENTS.md 有 AI 协作硬约束与技术栈约束，工作包清单与关键路径独立成文，变更章程定义四类更新与验收要求，治理结构完整。",
+    "evidence_ids": ["AGENTS.md", "docs/4工作项与路线图.md", "docs/5工程变更章程.md"],
+    "evidence_level": "STATIC"
+  },
+  "S2.工程实验与取舍": {
+    "score": 14,
+    "rationale": "2×2 因子实验设计完整（四组各 10 题全跑、变量控制写死、判据跑前冻结、效应量明确），23 篇 verify 记录与 5 份证据文件入库，manifest.md 给每份运行正本 run_id/日期/commit/SHA-256 并附复核命令，且自声明『哈希只证完整性、不证真实性』。扣 1：含目标地址与工具输出的原始审计产物按约定不入库，第三方只能凭哈希索取，不能独立复算。",
+    "evidence_ids": ["docs/3验收/07-知识消融实验设计.md", "docs/3验收/05-实验附录.md", "docs/verify/", "docs/verify/evidence/"],
+    "evidence_level": "STATIC"
+  },
+  "S3.适配": {
+    "score": 4,
+    "rationale": "project-review-agent 是独立交付的评价工具：SKILL.md 定义沿『需求/宣称→设计落点→实现→验证→交付陈述』追踪与五档标签，references/rubric.md 为唯一依据（条款编号 RED/EV/O/E/C/J/EA），checks/ 提供 7 个只读检查脚本（另有打分/渲染/自测），适配层 profiles/ 只增不减。",
+    "evidence_ids": ["project-review-agent/skill/SKILL.md", "project-review-agent/skill/references/rubric.md", "project-review-agent/skill/checks/"],
+    "evidence_level": "STATIC"
+  },
+  "S3.校准与错误分析": {
+    "score": 5,
+    "rationale": "K1–K8 判例齐备，盲测 8/8 有原始记录；同仓两轮隔离复评条目集 10/10 一致、标签一致率 90%、派生分差 16→0；差距清单按『现状→差距→改进→验收』闭环，并如实声明『校准只覆盖微型判例，不代表总体准确率』。",
+    "evidence_ids": ["project-review-agent/skill/calibration/cases", "project-review-agent/evidence", "project-review-agent/evidence/评价器差距清单-20261127.md"],
+    "evidence_level": "STATIC"
+  },
+  "S3.实际复核": {
+    "score": 4,
+    "rationale": "P1–P17 与 C01–C43 均有逐条判定表（P 项按前置条件/判据/证据三件事判，不按代码落库推定），CR-002 有变更前后独立复核，评价器自身在两轮隔离复评中复现同一条目集。",
+    "evidence_ids": ["project-review-agent/evidence", "docs/3验收/08-P项判定.md", "docs/3验收/09-C项判定.md"],
+    "evidence_level": "STATIC"
+  },
+  "S3.权限隐私": {
+    "score": 2,
+    "rationale": "评价器默认只读：不执行被评代码、不装依赖、不启服务、不写被评仓库、不访外网、不读 .env 与密钥；主项目 .gitignore 用白名单只放行 docs/、src/、deploy/；权限模型内置工具默认拒绝。",
+    "evidence_ids": ["AGENTS.md", ".gitignore", "docs/2规格/09-工具权限模型.md"],
+    "evidence_level": "STATIC"
+  },
+  "S4.路径解释": {
+    "score": 5,
+    "rationale": "ADR 10 篇（001–009 正式 + 000 模板规范），design 7 篇，规格索引反向引用设计文档，ADR 带状态、日期、决策者、开放问题与 DCR 修订链。扣 3：本项为个人能力证明，机械层只能核对文档存在（CLAIM_ONLY），实际路径解释需答辩确认。",
+    "evidence_ids": ["docs/ADR/", "docs/design/", "docs/2规格/00-索引.md"],
+    "evidence_level": "CLAIM_ONLY"
+  },
+  "S4.独立小任务": {
+    "score": 5,
+    "rationale": "代码开发分工按模块×工作包×人划分，25 篇周志留痕。扣 3：仅分工与周志自述，未见独立小任务的产出物、复核记录与本人认领证据，层级止于 CLAIM_ONLY。",
+    "evidence_ids": ["docs/代码开发分工.md", "docs/协作分工安排.md", "docs/weeklyLog/"],
+    "evidence_level": "CLAIM_ONLY"
+  },
+  "S4.取舍说明": {
+    "score": 3,
+    "rationale": "ADR-001 框架选型、ADR-002 驱动模型选型有背景与备选路线，预算收束设计说明为何不做硬停止。扣 2：取舍代价与放弃项多停在选型当时，缺事后回看是否选错的复盘，且需答辩确认个人贡献。",
+    "evidence_ids": ["docs/ADR/ADR-001-Agent框架选型.md", "docs/ADR/ADR-002-驱动模型选型.md", "docs/design/预算收束设计.md"],
+    "evidence_level": "CLAIM_ONLY"
+  },
+  "S4.轮换与责任": {
+    "score": 2,
+    "rationale": "有甲乙双人分工表与接口纪律。扣 2：未见角色轮换记录与责任交接证据，docs/协作分工安排.md 已降为入口页不再维护内容，轮换维度证据薄弱。",
+    "evidence_ids": ["docs/代码开发分工.md", "docs/协作分工安排.md", "docs/weeklyLog/"],
+    "evidence_level": "CLAIM_ONLY"
+  }
+}

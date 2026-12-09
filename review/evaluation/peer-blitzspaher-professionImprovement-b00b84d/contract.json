@@ -1,0 +1,59 @@
+{
+  "contract_id": "peer-blitzspaher-professionImprovement-b00b84d-v1",
+  "source": "target_claim",
+  "approved_by": "pending（依据目标仓库自述验收文档提取，未经目标方与教师签署批准）",
+  "scope": "peer_review_static_only",
+  "level_ceiling": "STATIC",
+  "run_layout": "native",
+  "rule_pack_version": "0.1.8",
+  "target": {
+    "repo": "https://github.com/reinhardt-Stadler/blitzspaher-professionImprovement",
+    "commit": "b00b84d64c8bc7d583b93fdf0aaa0c474aea348a",
+    "tree": "dcd3b7a63c27af5da20970c2aee32f236ac4eb6e",
+    "commit_time": "2026-12-07T16:47:35+08:00",
+    "commit_subject": "docs: 重写部署操作手册并补 12-04 实验证据哈希清单",
+    "snapshot": "_peer-snapshots/blitzspaher-professionImprovement-b00b84d（git archive HEAD 导出，805 个文件，只读）",
+    "files": 805,
+    "manifest_sha256": "6d3a439475e2f64fabcdcc3717bbd8bac99aa8731c0c863aaf4f5653a289cc9f"
+  },
+  "derivation": {
+    "from": [
+      "docs/0项目定义与实施边界.md",
+      "docs/1需求文档.md",
+      "docs/2规格/00-索引.md",
+      "docs/3验收/00-索引.md",
+      "docs/3验收/01-总则-判定函数.md",
+      "docs/3验收/06-约束条目.md",
+      "docs/3验收/07-折中档完工判据.md",
+      "docs/3验收/08-P项判定.md",
+      "docs/3验收/09-C项判定.md"
+    ],
+    "note": "契约由目标仓库自述的验收体系整理：R*/P* 场景验收、C01–C43 约束验收、四态判定词汇、折中档完工判据三层结构。未做任何改写或放宽；仅作为评价器读取目标证据的索引。"
+  },
+  "run_layout_note": "目标项目不使用本组 evidence/RUN-* 正本结构；run_layout=native 时本组确定性预检标 NOT_APPLICABLE，不记 FAIL。判定改由目标适配字段核对承担，结论层级上限 STATIC。",
+  "rules": {
+    "R1": "任务创建与解析（歧义非空即阻塞）",
+    "R2": "工具调用与审计记录",
+    "R3": "计划假设可追溯（trigger.stepId）",
+    "R4": "线索发现与两本账（探索/验证）",
+    "R5": "报告四态 + 结论强度正交",
+    "R7": "越界拦截（漏斗默认拒绝）",
+    "R9": "预算与两本账分配",
+    "R10": "能力撤销即时且含在途",
+    "P1-P17": "新增验收：状态恢复、计划审查、记忆回注、感知建模、零改码、动态工具、回连、决策矩阵、零依赖、表驱动、任务隔离、失败分类、目标达成、未知情形、动态工具接入、经验库、评分器出分",
+    "C01-C43": "约束验收：性质级要求，违反即 FAIL（判定方式为单测/静态扫描/类型断言/走查）",
+    "完工判据": "三层同时成立：C 项全成立 + P 项 PASS（或明确 NOT_APPLICABLE）+ R 项对 T1/T2 判 PASS/FAIL"
+  },
+  "criteria_evidence": {
+    "E-01": ["docs/1需求文档.md", "docs/0项目定义与实施边界.md", "docs/1.1需求变更记录.md"],
+    "E-02": ["docs/2规格/00-索引.md", "docs/2规格/01-分层与模块.md"],
+    "E-03": ["docs/ADR/", "docs/design/"],
+    "E-04": ["AGENTS.md", "docs/4工作项与路线图.md", "docs/5工程变更章程.md"],
+    "E-05": ["src/pi-pentest/package.json", "src/pi-pentest/test/", "docs/3验收/02-功能验收R1-R5.md", "docs/3验收/03-安全验收R7-R10.md", "docs/3验收/06-约束条目.md", "docs/3验收/09-C项判定.md"],
+    "E-06": ["docs/1.1需求变更记录.md", "docs/verify/2026-12-02-CR002变更对照.md", "docs/weeklyLog/"],
+    "E-07": ["deploy/README.md", "deploy/docker-compose.yml", "src/pi-pentest/README.md"],
+    "E-08": ["docs/3验收/07-知识消融实验设计.md", "docs/3验收/05-实验附录.md", "docs/verify/", "docs/verify/evidence/"],
+    "E-09": ["project-review-agent/skill/SKILL.md", "project-review-agent/skill/references/rubric.md", "project-review-agent/skill/checks/", "project-review-agent/evidence/"],
+    "E-10": ["AGENTS.md", ".gitignore", "docs/2规格/09-工具权限模型.md"]
+  }
+}
