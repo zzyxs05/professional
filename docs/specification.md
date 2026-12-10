@@ -62,7 +62,7 @@ S 类字符串规则扫描全量 dex 字符串 + 资源字符串（库字符串�
 }
 ```
 
-**判点完整性（0.1.5 起，硬性）**：`conclusions[]` 必须覆盖 `registry.ALL_RULE_IDS` 的每一条规则，
+**判点完整性（0.1.6 起，硬性）**：`conclusions[]` 必须覆盖 `registry.ALL_RULE_IDS` 的每一条规则，
 外加 B 侧疑点（`R-B-*`）。规则无命中时同样要出条目，用 `missing_evidence` 区分两种含义：
 
 | 情形 | status | missing_evidence | notes |
@@ -135,8 +135,11 @@ B1 的 `observation` 与 B2 的 `low` 置信观察进入报告 `observations` �
 | `EXPECTED_HIT:REVIEW` | 结论存在且状态∈{已确认,待复核} | — | — | 无结论或无法判定 | — |
 | `EXPECTED_SILENT` | 结论存在、状态=无法判定、`missing_evidence` 为空 | 状态=已确认 | **状态=待复核**（低置信输出，单独统计） | 无结论，或 `missing_evidence` 非空（规则未执行） | — |
 
-- 0.1.5 起 `EXPECTED_SILENT` 不再把「无结论」判 PASS：判点全量化后，无结论只可能是报告不完整，
+- 0.1.6 起 `EXPECTED_SILENT` 不再把「无结论」判 PASS：判点全量化后，无结论只可能是报告不完整，
  必须记漏检；「规则没跑」与「跑了没命中」用 `missing_evidence` 区分（§3.1）；
+ > 注：该项改造在变更台账里原记为「0.1.4 → 0.1.5」，但 `core/registry.py` 的版本赋值序列是
+ > 0.1.3→0.1.4→0.1.6→0.1.7→0.1.8，**从未出现 0.1.5**（`git log --all -S` 检索为空），
+ > 改造实际随 0.1.6（`03ba122`）入库。详见 `docs/version-waiver.md` §2。
 - 硬错 = FP + M + T（目标 0）；噪声 W 单独列示（目标 0，但按"不把合理不确定性判错"精神不并入硬错）；
 - 输出：`passed/HARD-errors breakdown (FP/M/T) / W / 84`，作为交付材料进 `review/`；
 - **注意区分**：审计报告（对目标的事实与结论）与一致性成绩（自评质量门）不混用。

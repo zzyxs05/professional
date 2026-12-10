@@ -159,9 +159,9 @@
     多出的孤立类 Worker 未被本实现引用；因此 R-PERM-01 也升为已确认。
     **结论**：按"证据支持什么就判什么"的纪律处理，不为迎合书面预期扭曲判定逻辑；
     样本与期望的偏差如实记录，交对抗组确认。
-  - 既有 6 样本 84/84 判点逐点不变；94 单测全过；双模式校准各 6/6。
+  - 既有 6 样本 84/84 判点逐点不变；94 单测全过（当时；现为 134）；双模式校准各 6/6。
 - **回归**：`python scripts/truth_check.py --no-run` 一致 84、硬错 0；
-  `python -m unittest discover -s tests` 94 全过；
+  `python -m unittest discover -s tests` 94 全过（当时；现为 134）；
   `python scripts/eval_calibrate.py` 与 `--llm` 均 6/6。
 - **回滚**：移除 `_method_index` / `_resolve_cross_method` 与 `if not linked` 分支里的
   跨方法尝试，恢复单方法块内判定；版本回退需同步降回 0.1.7 并记 changes.md。
@@ -172,7 +172,7 @@
   - 防串链硬门移交新反例 `review/redteam/samples/v2bis_isolated.apk`
     （sha256 `867c78d2…`）：断开 Runnable 链、RecordingService 清空壳、保留孤立 Worker；
     对抗组独立复验 R-PERM-01 **保持待复核** + `missing_evidence` 声明未解析链，**通过**；
-  - V-1 功能门对抗组复验通过（待复核 → 已确认）；F-01/02/03/05 回归 4/4；84/84、94/94。
+  - V-1 功能门对抗组复验通过（待复核 → 已确认）；F-01/02/03/05 回归 4/4；84/84、94/94（当时单测数；现为 134）。
   - 补充观察：旧 V-2 开 B 通道时 B1 会把档位压回待复核，纯 A 通道为已确认；
     两者均真实，复跑时注意 B 是否启用。
 - **状态：已实施并闭环（对抗组 2026-11-27 回执确认）。**

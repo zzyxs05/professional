@@ -188,18 +188,18 @@
 
 ---
 
-## 8. 未完成（如实列出，不因本文件而消失）
+## 8. 签署相关事项的承办位置（状态以 `docs/signoff.md` 为准）
 
 签署状态只在 `docs/signoff.md` 一处维护，本表只列事项与承办位置；要查"签了没有"，去那张台账。
 
 | 项 | 承办位置 |
 |----|------|
-| 13 条关键决策复核签字 | `docs/decision-log.md` |
+| 13 条关键决策复核签字（已完成：余俊辉 2026.11.18） | `docs/decision-log.md` |
 | 6 份报告本组签署、对抗组复核（已完成）；教师复评未开始 | `docs/signoff.md` |
-| 评价 Agent 输出 | 测试产物：不进签署台账（评价器不是交付物、不签字担责），但作为证据留存于 `review/evaluation/` |
-| E1 / E2 / E3 结对交互 | `docs/events.md` |
-| 验证任务与角色轮换 | `docs/team-roster.md` |
-| 模型横向评测（R-1） | `docs/adr/0010-model-selection.md`、`handoff/README.md` I-8 |
+| 评价 Agent 输出 | 测试产物：不进签署台账（评价器不是交付物、不签字担责）；相关 EVAL 文件已于 2026-11-26 清理 |
+| E1 / E2 / E3 结对交互（已完成） | `docs/events.md` |
+| 验证任务与角色轮换（已完成） | `docs/team-roster.md` |
+| 模型横向评测（R-1，已完成） | `docs/adr/0010-model-selection.md`、`handoff/README.md` I-8 |
 | 本文件与新增三件套的复核 | `TASKS.md` T-M4-06 |
 
 > 本文件为工程约定索引，不改变任何已有结论的签署状态；`human_signoff: pending` 的结论仍不生效。
