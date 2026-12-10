@@ -278,7 +278,7 @@ E2 交的是**前后差异 + 回归证据**，不是新功能截图。差异必�
 git rev-parse --short HEAD                # 先记版本，再跑
 python cli.py analyze lab/apks/bad03.apk --no-evidence  # 演练，不污染 evidence/
 python scripts/truth_check.py --no-run          # 84 判点复算
-python -m unittest discover -s tests           # 79 个单测
+python -m unittest discover -s tests           # 单测（本文核对时为 79 个；当前仓库为 134 个）
 ```
 
 > 注意：`truth_check.py` 会覆写 `review/truth_result.json`（内容 84/84 不变，行尾会被改写）。跑之前先确认工作区干净，跑完 `git diff` 为空即可。
