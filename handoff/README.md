@@ -56,7 +56,7 @@ python cli.py reset # 清解码缓存，不动 evidence
 
 | ID | 问题 | 影响 | 怎么办 |
 |---|---|---|---|
-| I-1 | 通道 B 依赖 `key.txt` | 没配置就降级：B 跳过并在覆盖声明里写；A 的结论不受影响 | 放好 `key.txt` 再跑 |
+| I-1 | 通道 B 依赖 `key.txt` | 没配置就降级：B 跳过并在覆盖声明里写；A 的结论不受影响 | 放好 `key.txt` 再跑；关 B 通道的演练正本见 `review/degradation_runs/degradation-run-2026-12-10.json`（2/2 PASS，`not_checked` 有真实内容） |
 | I-2 | 没有 apktool 时 P/C/N 类规则不运行 | 覆盖声明会列出来，M/S 类照常 | 确认 `.tools/` 完整 |
 | I-3 | 不含加固样本，不脱壳 | 壳里的代码看不到 | 样本纪律：不用加固样本 |
 | I-4 | R-PERM-01 0.1.8 起支持**跨方法 Runnable 链**（≤2 跳）：调度点 → 匿名 `Runnable.run()` → 目标方法 → `const-class` 组件 → 敏感 API；仍不解析 `invoke-interface`/动态注册/反射（OBS-3） | 静态可解析的跨方法链升「已确认」；动态分派与反射链退回"样本级共存"待复核，不是漏判 | 报告只写"存在定时或后台触发敏感组件的结构"，不写实际行为；动态分派链列为 OBS-3 |

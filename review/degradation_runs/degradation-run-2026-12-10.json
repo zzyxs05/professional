@@ -1,0 +1,45 @@
+{
+  "title": "降级路径运行正本（演练模式，不写入 evidence/）",
+  "generated_at": "2026-12-10T14:07:31Z",
+  "python": "3.14.8",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "git_head": "33f9752",
+  "discipline": "所有运行用 --no-evidence，产物写临时区后把可观察结果摘到本文件；evidence/ 运行正本零写入。本文件属 review/ 解释层，不是 evidence/ 正本。",
+  "cases": [
+    {
+      "case": "no_channel_b",
+      "command": "python cli.py analyze lab/apks/bad01.apk --out C:\\Users\\shixz\\AppData\\Local\\Temp\\degrade_no_channel_b_m4_6_7o6 --no-evidence --no-channel-b",
+      "exit_code": 0,
+      "run_id": "RUN-20261210-220721-3356097a",
+      "coverage": {
+        "checked_count": 14,
+        "not_checked": [
+          "通道 B（显式禁用（--no-channel-b：离线确定性运行，不调模型）——B 通道未运行）"
+        ],
+        "decode_failed": false,
+        "decode_note": ""
+      },
+      "stdout_tail": "[run] RUN-20261210-220721-3356097a（演练模式 · 不写入 evidence，sha256=3356097a33fb044d…）\n[toolchain] java=openjdk version \"1.8.0_492\", apktool=apktool_3.0.3.jar\n[decode] C:\\Users\\shixz\\AppData\\Local\\Temp\\apkaudit_decode\\3356097a33fb044d（复用缓存）\n[channel A] 命中 21 处：R-MAN-01(4) R-MAN-02(11) R-MAN-03(2) R-MAN-04(2) R-MAN-05(1) R-PERM-03(1)\n[channel B] 未运行：显式禁用（--no-channel-b：离线确定性运行，不调模型）——B 通道未运行\n[out] C:\\Users\\shixz\\AppData\\Local\\Temp\\degrade_no_channel_b_m4_6_7o6\n[summary] 已确认 6 / 待复核 0 / 无法判定 8\n[report] C:\\Users\\shixz\\AppData\\Local\\Temp\\apkaudit_trial_hm736vcl\\RUN-20261210-220721-3356097a\\report.md\n  （演练模式：产物仅在临时区，未写入 evidence/ 正本）\n",
+      "expectation": "显式关 B 通道后，coverage.not_checked 必须含「通道 B … 未运行」并写明原因",
+      "verdict": "PASS"
+    },
+    {
+      "case": "force_decode",
+      "command": "python cli.py analyze lab/apks/bad01.apk --out C:\\Users\\shixz\\AppData\\Local\\Temp\\degrade_force_decode_o6g47n44 --no-evidence --no-channel-b --force-decode",
+      "exit_code": 0,
+      "run_id": "RUN-20261210-220722-3356097a",
+      "coverage": {
+        "checked_count": 14,
+        "not_checked": [
+          "通道 B（显式禁用（--no-channel-b：离线确定性运行，不调模型）——B 通道未运行）"
+        ],
+        "decode_failed": false,
+        "decode_note": ""
+      },
+      "stdout_tail": "[run] RUN-20261210-220722-3356097a（演练模式 · 不写入 evidence，sha256=3356097a33fb044d…）\n[toolchain] java=openjdk version \"1.8.0_492\", apktool=apktool_3.0.3.jar\n[decode] C:\\Users\\shixz\\AppData\\Local\\Temp\\apkaudit_decode\\3356097a33fb044d\n[channel A] 命中 21 处：R-MAN-01(4) R-MAN-02(11) R-MAN-03(2) R-MAN-04(2) R-MAN-05(1) R-PERM-03(1)\n[channel B] 未运行：显式禁用（--no-channel-b：离线确定性运行，不调模型）——B 通道未运行\n[out] C:\\Users\\shixz\\AppData\\Local\\Temp\\degrade_force_decode_o6g47n44\n[summary] 已确认 6 / 待复核 0 / 无法判定 8\n[report] C:\\Users\\shixz\\AppData\\Local\\Temp\\apkaudit_trial_qb3mjpdz\\RUN-20261210-220722-3356097a\\report.md\n  （演练模式：产物仅在临时区，未写入 evidence/ 正本）\n",
+      "expectation": "强制重新解码仍应产出完整覆盖声明，且关 B 的降级路径照常进 not_checked",
+      "verdict": "PASS"
+    }
+  ],
+  "summary": "2 条演练，2 条 PASS。"
+}
