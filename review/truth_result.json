@@ -1,6 +1,6 @@
 {
   "rule_pack": "0.1.8",
-  "commit": "2cf98c7",
+  "commit": "dda2c1e",
   "summary": {
     "samples": {
       "bad01": {
@@ -596,6 +596,5 @@
         }
       ]
     }
-  ],
-  "commit_note": "锚点指向合并基线 2cf98c7（origin/main，push 后远端永久存在）。已实测：检出 2cf98c7 重跑 truth_check --no-run，同为 84/84、硬错 0、噪声 0，与本次提交后的代码状态结果一致——判定规则未变（规则包 0.1.8），故该锚点可按 commit 复现。"
+  ]
 }
