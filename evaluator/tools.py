@@ -38,6 +38,96 @@ def _sha256(path):
         return None
 
 
+def _std_conclusions(report):
+    """取 14 条标准规则结论（排除 R-B-* 的 B 侧疑点）。"""
+    return [c for c in (report or {}).get('conclusions', [])
+            if not str(c.get('criterion_id', '')).startswith('R-B-')]
+
+
+def _compare_conclusions(old, new):
+    """比对两份报告的标准规则结论，返回差异列表（空 = 一致）。
+
+    归一化口径与 scripts/e2e.py::normalize_report 对齐，保证受控重跑与 e2e
+    不会给出互相矛盾的结论：
+    - 证据 ID 按出现顺序重排（重跑必然重新编号，编号本身不是结论）；
+    - channel 字段归一化：原正本开过 B 通道时 A 通道结论标 `fusion`，重跑关 B
+      时标 `A`。两者都表示"这条结论来自确定性 A 通道"，差异来自本次重跑主动
+      关 B，不是结论差异——若不归一化，每次关 B 重跑都会假失败；
+    - notes 里的「B1 复核判定…」条目**移除**（不是替换哨兵）：受控重跑关 B，
+      这类条目在重跑结果里根本不存在，替换哨兵仍会一边有一边没有而假失败。
+      B1 降级若真生效会改变 `status`，那由 status 比对抓到，不会被这里掩盖；
+    - B 侧疑点（R-B-*）与 observations 不参与——前者属 LLM 波动（handoff I-6），
+      后者是模型原声，本来就逐次不同。
+    """
+    def norm(report):
+        mapping = {}
+
+        def remap(eid):
+            if eid not in mapping:
+                mapping[eid] = 'EV-X-%03d' % (len(mapping) + 1)
+            return mapping[eid]
+
+        out = []
+        for c in _std_conclusions(report):
+            c = dict(c)
+            c['evidence_ids'] = [remap(e) for e in c.get('evidence_ids', [])]
+            # B1 复核降级附注属 B 通道内容，关 B 重跑时不存在 → 移除后比对。
+            # 真正的降级效果体现在 status 上，由 status 比对负责，不在此掩盖。
+            c['notes'] = [n for n in c.get('notes', [])
+                          if not str(n).startswith('B1 复核判定')]
+            # 签署字段不属于结论，不参与比对（签署由台账承载）
+            c.pop('human_signoff', None)
+            # channel：fusion（开 B 时）与 A（关 B 时）都表示确定性 A 通道结论
+            if c.get('channel') in ('fusion', 'A'):
+                c['channel'] = 'A'
+            out.append(c)
+        return out
+
+    a, b = norm(old), norm(new)
+    diffs = []
+    by_id_a = {c.get('criterion_id'): c for c in a}
+    by_id_b = {c.get('criterion_id'): c for c in b}
+    for rid in sorted(set(by_id_a) | set(by_id_b)):
+        ca, cb = by_id_a.get(rid), by_id_b.get(rid)
+        if ca is None:
+            diffs.append({'criterion_id': rid, 'kind': 'missing_in_original'})
+        elif cb is None:
+            diffs.append({'criterion_id': rid, 'kind': 'missing_in_rerun'})
+        elif ca != cb:
+            changed = sorted(k for k in set(ca) | set(cb) if ca.get(k) != cb.get(k))
+            diffs.append({
+                'criterion_id': rid, 'kind': 'field_mismatch',
+                'fields': changed,
+                'original': {k: ca.get(k) for k in changed},
+                'rerun': {k: cb.get(k) for k in changed},
+            })
+    # 覆盖声明也要一致——「未覆盖」变了就是结论变了。
+    # 但 B 通道相关项要排除：重跑关 B 时 B 通道必然进 not_checked、必然不进
+    # checked，这是本次受控重跑的主动选择，不是原正本与重跑的结论分歧。
+    def strip_b(items):
+        return [x for x in (items or []) if not str(x).startswith('通道B')
+                and not str(x).startswith('通道 B')]
+
+    cov_a = (old or {}).get('coverage', {}) or {}
+    cov_b = (new or {}).get('coverage', {}) or {}
+    for key in ('checked', 'not_checked'):
+        va, vb = strip_b(cov_a.get(key)), strip_b(cov_b.get(key))
+        if va != vb:
+            diffs.append({
+                'criterion_id': '(coverage)', 'kind': 'coverage_mismatch',
+                'field': key, 'original': va, 'rerun': vb,
+                'note': '已排除通道 B 相关项（重跑为关 B 的确定性路径）',
+            })
+    if cov_a.get('decode_failed') != cov_b.get('decode_failed'):
+        diffs.append({
+            'criterion_id': '(coverage)', 'kind': 'coverage_mismatch',
+            'field': 'decode_failed',
+            'original': cov_a.get('decode_failed'),
+            'rerun': cov_b.get('decode_failed'),
+        })
+    return diffs
+
+
 class RestrictedTools(object):
     """四个受限工具；不提供任意 Shell / 任意 URL / 任意文件写。"""
 
@@ -213,9 +303,154 @@ class RestrictedTools(object):
                     'runner': 'controlled_local_runner',
                     'evidence_level': 'OBSERVED',
                     'output': (proc.stdout or '')[-2000:]}
+        if test_id == 'rerun_analyze':
+            return self._rerun_analyze()
         return {'ok': False, 'test_id': test_id,
-                'error': '受控 runner 未接入，未执行重跑；证据层级维持 STATIC',
+                'error': '未实现的注册测试：%s' % test_id,
                 'evidence_level': 'STATIC', 'not_independently_verified': True}
+
+    # -------------------------------------------------- 受控 runner：重跑
+    def _rerun_analyze(self):
+        """受控重跑：同一 APK 重跑 analyze，比对结论是否逐字段一致（A-09）。
+
+        权限面（总档 §2.6 五道边界第 2 条「要执行就走受控 runner」）：
+        - 只允许自评：互评目标不执行任何代码，避免在别人仓库里跑别人的程序；
+        - 强制 `--no-evidence`：产物落临时区，绝不写目标仓库的 evidence/；
+        - 强制 `--no-channel-b`：不调模型、不联网，只验证确定性部分；
+        - 执行前重算 apk sha256 并与 meta.json 记录比对，不一致即拒绝
+          （样本被换过时重跑结果没有意义，且会让复核者误以为验证过原样本）；
+        - apk 必须落在 lab/apks/ 内，路径穿越一律拒绝；
+        - 超时 900s，与 scripts/e2e.py 一致。
+
+        证据层级：重跑成功且结论一致 → REPRODUCED；不一致 → 报差异，层级仍为
+        OBSERVED（有运行结果，但结论对不上）；被拒绝或未执行 → STATIC。
+        """
+        import hashlib
+        import tempfile
+
+        # 1) 只限自评
+        if (self.mode != 'self' or
+                os.path.normpath(self.target_root) != os.path.normpath(self.owner_root)):
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': 'rerun_analyze 仅限本仓库自评；互评目标不执行代码',
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+
+        # 2) 读 meta.json 取样本身份
+        meta_path = os.path.join(self.run_dir, 'meta.json')
+        if not os.path.isfile(meta_path):
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': 'meta.json 缺失，无法确定样本身份',
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+        try:
+            with open(meta_path, 'r', encoding='utf-8') as f:
+                meta = json.load(f)
+        except (OSError, ValueError) as e:
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': 'meta.json 不可解析：%s' % e,
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+
+        rel_apk = str(meta.get('apk_path') or '').replace('\\', '/')
+        want_sha = str(meta.get('apk_sha256') or '')
+        if not rel_apk or not want_sha:
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': 'meta.json 缺 apk_path / apk_sha256',
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+
+        # 3) 样本必须在 lab/apks/ 内，且路径不穿越
+        if '..' in rel_apk.split('/') or not rel_apk.startswith('lab/apks/'):
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': '样本路径不在 lab/apks/ 白名单内：%s' % rel_apk,
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+        apk = os.path.normpath(os.path.join(self.target_root, rel_apk))
+        try:
+            if os.path.commonpath([apk, os.path.join(self.target_root, 'lab', 'apks')]) \
+                    != os.path.normpath(os.path.join(self.target_root, 'lab', 'apks')):
+                return {'ok': False, 'test_id': 'rerun_analyze',
+                        'error': '样本路径越界：%s' % rel_apk,
+                        'evidence_level': 'STATIC', 'not_independently_verified': True}
+        except ValueError:
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': '样本路径非法：%s' % rel_apk,
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+        if not os.path.isfile(apk):
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': '样本不存在：%s' % rel_apk,
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+
+        # 4) 样本指纹必须与记录一致——被换过的样本重跑没有意义
+        h = hashlib.sha256()
+        try:
+            with open(apk, 'rb') as f:
+                for chunk in iter(lambda: f.read(65536), b''):
+                    h.update(chunk)
+        except OSError as e:
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': '样本不可读：%s' % e,
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+        got_sha = h.hexdigest()
+        if got_sha != want_sha:
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': ('样本指纹与 meta.json 不一致：记录 %s… 实际 %s…；'
+                              '样本被改动过，重跑结果不能用来验证原正本'
+                              % (want_sha[:16], got_sha[:16])),
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+
+        # 5) 受控执行：只允许这一条命令形态，参数由程序拼，不接受模型传入
+        cli = os.path.join(self.owner_root, 'cli.py')
+        if not os.path.isfile(cli):
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': 'cli.py 缺失',
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+        tmp = tempfile.mkdtemp(prefix='apkaudit_rerun_')
+        cmd = [sys.executable, cli, 'analyze', apk,
+               '--out', tmp, '--no-evidence', '--no-channel-b']
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True,
+                                  timeout=900, cwd=self.owner_root,
+                                  errors='replace')
+        except subprocess.TimeoutExpired:
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': '重跑超时（900s）',
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+        except OSError as e:
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': '重跑无法启动：%s' % e,
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+
+        new_report_path = os.path.join(tmp, 'report.json')
+        if proc.returncode != 0 or not os.path.isfile(new_report_path):
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'runner': 'controlled_local_runner',
+                    'error': '重跑未产出 report.json（退出码 %s）' % proc.returncode,
+                    'output': (proc.stdout or '')[-1500:] + (proc.stderr or '')[-1500:],
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+
+        # 6) 比对：只比 14 条标准规则结论（归一化后），B 侧与观察区不参与
+        try:
+            with open(new_report_path, 'r', encoding='utf-8') as f:
+                new_report = json.load(f)
+            with open(os.path.join(self.run_dir, 'report.json'), 'r',
+                      encoding='utf-8') as f:
+                old_report = json.load(f)
+        except (OSError, ValueError) as e:
+            return {'ok': False, 'test_id': 'rerun_analyze',
+                    'error': '报告不可解析：%s' % e,
+                    'evidence_level': 'STATIC', 'not_independently_verified': True}
+
+        diffs = _compare_conclusions(old_report, new_report)
+        return {
+            'ok': True, 'test_id': 'rerun_analyze',
+            'runner': 'controlled_local_runner',
+            'evidence_level': 'REPRODUCED' if not diffs else 'OBSERVED',
+            'sample': rel_apk,
+            'apk_sha256_verified': True,
+            'channel_b': 'off（--no-channel-b：只验证确定性部分）',
+            'conclusions_compared': len(_std_conclusions(old_report)),
+            'differences': diffs,
+            'reproduced': not diffs,
+            'note': ('重跑为确定性路径（关 B 通道），只验证 14 条标准规则结论与覆盖声明；'
+                     'B 侧疑点属 LLM 生成波动，按 handoff I-6 不纳入比对。'),
+        }
 
     def dispatch(self, name, args):
         """统一分派入口；工具名白名单由程序强制。"""

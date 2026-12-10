@@ -1,0 +1,19 @@
+# 行尾策略 · 证据正本必须逐字节可校验
+#
+# 背景（12-09 第三方审查 ISSUE-013）：raw_response_sha256 按写入时的 LF 内容计算
+# （core/evidence.py::write_text 用 newline='\n'），若检出时被 core.autocrlf
+# 转成 CRLF，哈希会假失败——复核者可能误判证据被改写。
+#
+# 当前工作树实测 69/69 原样一致，但重新 clone/checkout 会触发转换，
+# 因此在这里钉死行尾，不依赖各机器的 core.autocrlf 设置。
+
+# 原始响应：哈希被 records.jsonl 记录，必须与写入时逐字节一致
+evidence/**/raw/*.txt text eol=lf
+
+# 证据 JSON / JSONL：同为证据链组成部分，统一 LF，避免跨机器校验口径不一
+evidence/**/*.json text eol=lf
+evidence/**/*.jsonl text eol=lf
+
+# 真值表与样本清单同样按 LF 固化
+lab/**/*.json text eol=lf
+lab/**/*.txt text eol=lf

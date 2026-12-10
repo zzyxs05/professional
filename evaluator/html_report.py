@@ -173,9 +173,16 @@ def render_verdict_zone(result, rubric=None):
 
 
 def render_score_header(result):
-    """报告开头的醒目评分区：总分大字 + S1—S4 分组卡片 + 评分状态。"""
+    """报告开头的醒目评分区：总分大字 + S1—S4 分组卡片 + 评分状态。
+
+    契约未批准（approved_by != approved）时，本区分数不构成评价结论：
+    首屏必须显著标注，而不是让读者自行发现 contract.approved_by=pending。
+    """
     scores = result.get('evaluation_scores') or []
     status = result.get('scoring_status') or 'pending_harness'
+    contract = result.get('contract') or {}
+    approved = str(contract.get('approved_by') or '').strip().lower()
+    contract_ok = approved == 'approved'
     groups = (
         ('S1', '项目工程成果', 45), ('S2', '工程实验与取舍', 15),
         ('S3', '评价 Agent 与交叉审查', 15), ('S4', '个人能力证明', 25),
@@ -203,6 +210,15 @@ def render_score_header(result):
     else:
         big = ('<div class="big-score pending">待评<span>/100</span></div>'
                '<div class="score-state">证据已备齐，等待 harness 逐项判断打分；本页不含分数</div>')
+    # 契约未批准：分数只是"按未批准契约算出的参照"，不构成互评/自评结论。
+    # 放在首屏、给理由、给处置办法，不靠读者去 contract 字段里翻。
+    if not contract_ok:
+        big += (
+            '<div class="contract-warn"><strong>契约未批准，本分数不构成评价结论。</strong>'
+            '当前契约 <code>approved_by=%s</code>，由目标自述文档整理，'
+            '未经目标方与教师签署。评分标准若被对方或教师质疑，本分数随之失效；'
+            '以双方共同确认的契约重跑为准。</div>'
+            % esc(contract.get('approved_by') or '缺失'))
     return ('<section class="score-hero"><div class="hero-left">'
             '<h2>分项评测分</h2>%s'
             '<div class="hero-note">非课程最终成绩 · </div>'
@@ -283,6 +299,8 @@ details summary{cursor:pointer;font-size:13px;font-weight:500;padding:6px 0}
 .big-score{font-size:52px;font-weight:500;color:#0c447c;line-height:1.1}.big-score span{font-size:20px;color:#5f5e5a}
 .big-score.pending{font-size:36px;color:#888780}
 .score-state{font-size:12px;color:#185fa5;margin-top:4px}
+.contract-warn{margin-top:10px;padding:8px 10px;background:#faeeda;border:1px solid #ef9f27;border-radius:6px;font-size:12px;line-height:1.55;color:#633806}
+.contract-warn code{background:#fff;padding:1px 4px;border-radius:3px}
 .hero-right{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;flex:1}
 .gcard{background:#fff;border:1px solid #b5d4f4;border-radius:8px;padding:10px 12px}
 .gname{font-size:12px;color:#5f5e5a}.gnum{font-size:22px;font-weight:500;color:#0c447c;margin:2px 0}

@@ -1,0 +1,92 @@
+{
+  "S1.需求": {
+    "score": 6,
+    "rationale": "requirements.md 结构完整：角色/场景/UN-01—06/REQ-01—18/追溯矩阵/明确不做六项齐全，编号稳定且与验收 ID 挂钩；不服务对象写明并给出 ADR-0008 依据。",
+    "evidence_ids": ["docs/requirements.md"],
+    "evidence_level": "STATIC"
+  },
+  "S1.架构与约束": {
+    "score": 5,
+    "rationale": "specification §2 把 14 条规则写到可验收粒度（数据源、档位上限 max_status、误报判定），§3/§4 固定 schema 与定位格式，§7 固定状态机与预算；约束是硬字段而非散文。",
+    "evidence_ids": ["docs/specification.md"],
+    "evidence_level": "STATIC"
+  },
+  "S1.功能与安全验证": {
+    "score": 12,
+    "rationale": "独立复算 84 判点：一致 84、硬错 0、噪声 0（recompute_84.json 与 truth_result.json 逐点一致）；6 份 0.1.8 正本 coverage.checked=15、not_checked=0，结论 92 条。扣 2 分：三条降级支（无 key/无 java/解码失败）在 24 份正本里从未触发；94 单测「全过」在仓库内无原始运行输出，只能按自述计。",
+    "evidence_ids": ["review/evaluation/self-2026-12-10/recompute_84.json", "evidence/RUN-20261126-205405-21cf5a06/report.json", "review/truth_result.json"],
+    "evidence_level": "STATIC"
+  },
+  "S1.变化修复": {
+    "score": 7,
+    "rationale": "changes.md 有编号变更台账（S/C/CHG，含 0.1.8 CHG-006），impact-map 记录冻结基线、改动边界、影响面与回归计划；V-2 与书面期望的偏差如实写下并闭环（重做 v2bis 反例）。扣 1 分：回归里的「94 单测」同样缺原始输出。",
+    "evidence_ids": ["docs/changes.md", "docs/impact-map.md"],
+    "evidence_level": "STATIC"
+  },
+  "S1.交接发布": {
+    "score": 7,
+    "rationale": "handoff/README 覆盖环境、启动、复现验证、重置、注册补测接口、8 条已知问题与目录导航，限制声明（B 波动、加固不做、不发布真实应用结论）写得很实。扣 1 分：signoff 对 0.1.7/0.1.8 两批只有一句「各批次均已抽验签署」，缺逐 RUN 签署行；互评证据缺失只自述未执行。",
+    "evidence_ids": ["handoff/README.md", "docs/signoff.md"],
+    "evidence_level": "STATIC"
+  },
+  "S1.治理": {
+    "score": 3,
+    "rationale": "AGENTS/HARNESS/TASKS 三层分工清楚，六条禁令与「人签署、人负责」写在入口；任务台账有负责人、验收条件与证据路径。扣 1 分：TASKS 多条靠「历史快照」旁白维持一致，签署台账两批未逐份登记，清单与台账存在互为反证处。",
+    "evidence_ids": ["TASKS.md", "AGENTS.md", "docs/signoff.md"],
+    "evidence_level": "STATIC"
+  },
+  "S2.工程实验与取舍": {
+    "score": 12,
+    "rationale": "experiment-protocol 事前定义自变量/因变量/不变量/计时规则与有效性边界，脚本把 metrics/fixed_conditions 随运行存盘，负结果与偏差保留。扣 3 分：实验只覆盖 R-CODE-01 一条规则 + 6 个自建样本，外推能力有限（作者自认）；truth_result 锚点为 27d6783-dirty（未提交工作树），按 commit 无法复现。",
+    "evidence_ids": ["docs/experiment-protocol.md", "review/exp_datasource_ab_v017.json", "review/truth_result.json"],
+    "evidence_level": "STATIC"
+  },
+  "S3.适配": {
+    "score": 4,
+    "rationale": "评价器四状态由机械层收口，verdict_digest 只含机械结果；本次对 6 个 RUN 重跑，指纹与今日早先批次逐一致（4ecb60fc/894ed007/414254e8/c90c02ed/9f4e1f28/5b784b31），可复现性成立；路径白名单与字段核对只加严不放宽。",
+    "evidence_ids": ["evaluator/agent.py", "evaluator/precheck.py", "evaluator/scoring.py"],
+    "evidence_level": "STATIC"
+  },
+  "S3.校准与错误分析": {
+    "score": 4,
+    "rationale": "K-1—K-6 快路径与 llm 路径各有 6/6 落盘记录，rubric 写明判例期望。扣 1 分：判例语义按本项目口径重定义（K-3→FAIL、K-6→INSUFFICIENT），文档未逐条标注与课程判例的差异，读者会读成通过课程原判例。",
+    "evidence_ids": ["review/evaluation/calibration_k1_k6.json", "evaluator/skills/evidence-review/rubric.json"],
+    "evidence_level": "STATIC"
+  },
+  "S3.实际复核": {
+    "score": 3,
+    "rationale": "signoff 有 5 条坐标抽验 + 84 判点全量审核（余俊辉具名、日期），decision-log 13 条决策具名复核，红队五条 Finding 四条已修并 4/4 自动验收。扣 1 分：签署前 12 项待复核清单仅勾 1 项，与台账宣称冲突；评价输出按纪律不入签署，无第三方对本组评价器的交叉复核记录。",
+    "evidence_ids": ["docs/signoff.md", "docs/team-roster.md", "docs/decision-log.md"],
+    "evidence_level": "STATIC"
+  },
+  "S3.权限隐私": {
+    "score": 2,
+    "rationale": "key.txt 在 .gitignore；子进程白名单仅 java；解码产物写 %TEMP% 不入库；被测 APK 只读不执行；评价器只走四个受限工具，无任意 Shell/URL。",
+    "evidence_ids": [".gitignore", "handoff/README.md"],
+    "evidence_level": "STATIC"
+  },
+  "S4.路径解释": {
+    "score": 6,
+    "rationale": "决策索引 13 条可点到具体 ADR（12 份），ADR 内有背景/决策/理由/被否方案/后果，调研文档支撑选型。扣 2 分：路径解释属个人理解，文档只能证明链条存在，解释质量需答辩核实，当前仅 CLAIM_ONLY。",
+    "evidence_ids": ["docs/decision-log.md", "docs/adr/0011-evaluation-agent.md"],
+    "evidence_level": "CLAIM_ONLY"
+  },
+  "S4.独立小任务": {
+    "score": 6,
+    "rationale": "team-roster 列 7 项验证任务，命令/通过标准/完成人/日期齐全，且对应产物（RUN、truth_result、评价输出）在库内可查。扣 2 分：完成状态由本人填表，属自述；无第三方见证的独立执行记录。",
+    "evidence_ids": ["docs/team-roster.md"],
+    "evidence_level": "CLAIM_ONLY"
+  },
+  "S4.取舍说明": {
+    "score": 4,
+    "rationale": "ADR-0011 写清为什么不用 DSH（权限面、零依赖契约、隔离成本）并列出三条被否方案；requirements §6 六项不做各带原因。扣 1 分：个人取舍表述仍是自述，仅结构可核。",
+    "evidence_ids": ["docs/adr/0011-evaluation-agent.md", "docs/requirements.md"],
+    "evidence_level": "CLAIM_ONLY"
+  },
+  "S4.轮换与责任": {
+    "score": 3,
+    "rationale": "team-roster 记两个周期（余俊辉验证 / 余俊辉实现 CHG-006 + 周宗正复核），状态带日期；changes S102、impact-map CHG-006 与之一致。扣 1 分：轮换真实性靠自述，无对方具名回执。",
+    "evidence_ids": ["docs/team-roster.md", "docs/changes.md"],
+    "evidence_level": "CLAIM_ONLY"
+  }
+}

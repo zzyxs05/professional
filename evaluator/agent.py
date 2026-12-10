@@ -24,6 +24,13 @@ from .tools import RestrictedTools
 
 SKILL_DIR = os.path.join(os.path.dirname(__file__), 'skills', 'evidence-review')
 VALID_STATUS = ('PASS', 'FAIL', 'INSUFFICIENT_EVIDENCE', 'NOT_APPLICABLE')
+# 提示词里每个字段附带的原文片段上限。完整片段仍在评价 JSON 的 evidence_pack 里，
+# 这里只是让模型不必为了一句锚点去 read_evidence 烧预算。
+PACK_EXCERPT_LIMIT = 600
+# 评价器自己的输出预算。final 轮要一次吐 15 个子项的 score/rationale/evidence_ids，
+# registry.LLM_MAX_TOKENS=2048 是 B 通道产品参数，实测会把 final JSON 截断
+# （2026-12-10 轨迹 turn 9 parse_error）。只给评价器加预算，不动产品参数。
+EVAL_MAX_TOKENS = 4096
 
 
 def _validate_scores(raw, max_by_id, valid_evidence_ids):
@@ -261,8 +268,18 @@ class AgentLoop(object):
         return result
 
     def _known_evidence_ids(self):
-        """模型可引用的证据 ID：只取轨迹里真实出现过的路径，不凭空放宽。"""
+        """模型可引用的证据 ID：只取轨迹里真实出现过的路径，不凭空放宽。
+
+        证据包由 scoring.py 在模型阶段之前机械生成，其字段路径是本轮真实读过、
+        核对过的证据，模型据此评分时引用这些路径是合法的——不加这一条，
+        模型引用证据包路径会被静默过滤掉，evaluation_scores.evidence_ids 全空。
+        """
         known = set()
+        for sc in (getattr(self, 'evidence_pack', None) or {}).get('subcriteria', []):
+            for ev in sc.get('evidence', []):
+                p = ev.get('path')
+                if isinstance(p, str) and p:
+                    known.add(p)
         if not os.path.isfile(self.trace_path):
             return known
         try:
@@ -283,6 +300,37 @@ class AgentLoop(object):
         except OSError:
             pass
         return known
+
+    def _pack_digest(self, excerpt_limit=PACK_EXCERPT_LIMIT):
+        """把证据包压成可放进提示词的摘要：字段三态 + 截短原文片段。
+
+        完整证据包仍原样写进评价 JSON；这里只是让模型不必自己猜路径。
+        不含分数、不含判定——机械层摆事实，评分仍由模型主观给出。
+        """
+        out = []
+        for sc in (getattr(self, 'evidence_pack', None) or {}).get('subcriteria', []):
+            fields = []
+            for ev in sc.get('evidence', []):
+                excerpt = ev.get('excerpt') or ''
+                fields.append({
+                    'field_id': ev.get('field_id'),
+                    'question': ev.get('question'),
+                    'path': ev.get('path'),
+                    'kind': ev.get('kind'),
+                    'expect': ev.get('expect'),
+                    'status': ev.get('status'),
+                    'observed': ev.get('observed'),
+                    'excerpt': excerpt[:excerpt_limit],
+                    'excerpt_truncated': len(excerpt) > excerpt_limit,
+                })
+            out.append({
+                'subcriterion_id': sc.get('subcriterion_id'),
+                'max': sc.get('max'),
+                'evidence_level': sc.get('evidence_level'),
+                'note': sc.get('note'),
+                'fields': fields,
+            })
+        return out
 
     # ------------------------------------------------------------- 提示
     def _messages(self):
@@ -314,6 +362,12 @@ class AgentLoop(object):
             'contract_note': self.contract_note,
             'contract_present': self.contract is not None,
             'model_budget': self.budget.model_calls_max,
+            'evidence_pack': self._pack_digest(),
+            'evidence_pack_note': (
+                'evidence_pack 已由机械层生成：每个评分子项要看哪些文件、哪些字段、'
+                '字段三态（match/mismatch/missing）与原文片段都在里面，**不需要自己猜路径**。'
+                '据此评分即可；只有当某字段状态为 missing/mismatch、或片段不足以判断时，'
+                '才用 read_evidence 读该字段的 path 补原文。不要用 list_evidence 试探目录。'),
             'tool_protocol': ('每轮输出一个 JSON：{"tool": ..., "args": ..., "reason": ...}；'
                               '取证充分后输出 {"final": true, "observations": [...], '
                               '"suggested_checks": [...], "evaluation_scores": [...]}，建议 3—6 轮内收尾。'
@@ -324,9 +378,15 @@ class AgentLoop(object):
                                '{"subcriterion_id","score","max","rationale","evidence_ids","evidence_level"}；'
                                'score 为 0..max 的整数，证据不足给 null 并说明缺什么；'
                                'max 必须与子项定义一致，不得自造子项或改满分；'
-                               'rationale 一句人话说明扣分理由，evidence_ids 只引用你真实读到的证据；'
+                               'rationale 一句人话说明扣分理由，evidence_ids 只引用你真实读到的证据'
+                               '（含 evidence_pack 里的 path）；'
                                'S4 个人能力自述只到 CLAIM_ONLY，须标注为自述，须独立核对；'
                                '评测分不是课程最终成绩、不进判定、'),
+            'scoring_discipline': (
+                '证据包里有该子项的字段与片段，就必须给分或给 null 并说明具体缺口，'
+                '不得因为「没读过原文」而给 null——证据包就是原文。'
+                '锚点齐全不等于写得好，扣分理由要指到具体缺口。'
+                'S4 子项的字段是文档自述，可给分但 evidence_level 必须写 CLAIM_ONLY。'),
         }, ensure_ascii=False)
         return [{'role': 'system', 'content': system},
                 {'role': 'user', 'content': user}]
@@ -345,7 +405,7 @@ class AgentLoop(object):
         while self.budget.consume_model():
             turn = self.budget.model_calls
             ok, text = chat(self.owner_root, messages,
-                            max_tokens=registry.LLM_MAX_TOKENS)
+                            max_tokens=EVAL_MAX_TOKENS)
             self._trace('model_response', turn=turn, ok=ok,
                         raw=_digest({'text': text}, 900))
             if not ok:
@@ -364,7 +424,7 @@ class AgentLoop(object):
                                  '"suggested_checks": [], "evaluation_scores": [...]}。'
                                  '不要长篇分析，不要 Markdown 包裹。')}, ensure_ascii=False)})
                     ok2, text2 = chat(self.owner_root, messages,
-                                      max_tokens=registry.LLM_MAX_TOKENS)
+                                      max_tokens=EVAL_MAX_TOKENS)
                     self._trace('model_response', turn=retry_turn, ok=ok2,
                                 raw=_digest({'text': text2}, 900))
                     if ok2:
@@ -383,6 +443,19 @@ class AgentLoop(object):
                 self.scores = _validate_scores(
                     parsed.get('evaluation_scores') or parsed.get('scores'),
                     max_by_id, self._known_evidence_ids())
+                # 模型没提到的子项不能静默消失：补成 null 并写明「模型未给分」，
+                # 让读者分得清「打了 0 分」与「根本没打」。不猜分、不代模型补理由。
+                for sid, mx in max_by_id.items():
+                    if sid not in self.scores:
+                        self.scores[sid] = {
+                            'subcriterion_id': sid,
+                            'score': None,
+                            'max': int(mx),
+                            'rationale': '模型本轮未对该子项给分（未出现在 final 输出中）',
+                            'evidence_ids': [],
+                            'evidence_level': 'CLAIM_ONLY',
+                            'note': '分项评测分，非课程最终成绩；',
+                        }
                 self._trace('final', turn=turn, reason=str(parsed.get('reason') or ''),
                             evaluation_scores={k: v['score']
                                                for k, v in self.scores.items()})
@@ -591,8 +664,21 @@ class AgentLoop(object):
         return top, snapshot_status, snapshot_reason, items, findings, records
 
     def run(self):
-        # 默认纯 harness：不调 API。分项评测分由 scoring.py 按字段三态机械算出，
-        # 覆盖全部子项，不靠模型自主取证（模型受预算限制会漏读证据）。
+        # 证据包先于模型阶段生成。SKILL §3 要求 harness「先读 evidence_pack 与字段规范，
+        # 不需要自己猜路径」，但此前证据包在机械收口之后才建，模型阶段拿不到它，
+        # 只能自己 list_evidence 猜路径，10 次预算烧完就收尾。
+        # 2026-12-10 实测：同一快照 6 份评分 21—70 乱跳，根因在此。
+        # 证据包只含字段三态与原文片段，不含分数，不影响四状态与判定指纹。
+        from .scoring import build_from_project
+        self.evidence_pack = build_from_project(
+            self.target_root,
+            context={'run_id': self.run_id, 'target': self.target_root},
+            rubric=self.rubric,
+            fields_path=self.scoring_fields_path)
+        self._trace('evidence_pack_ready',
+                    subcriteria=len(self.evidence_pack['subcriteria']))
+
+        # 默认纯 harness：不调 API。分项评测分由 harness 看过证据包后主观给出。
         if self.use_llm:
             messages = self._messages()
             self._model_phase(messages)
@@ -602,15 +688,6 @@ class AgentLoop(object):
         (top, snapshot_status, snapshot_reason,
          items, findings, records) = self._mechanical_verdict()
 
-        # 证据包与是否调模型无关：两种模式都要生成，供 next_action 与 harness 评分。
-        from .scoring import build_from_project
-        self.evidence_pack = build_from_project(
-            self.target_root,
-            context={'run_id': self.run_id, 'target': self.target_root},
-            rubric=self.rubric,
-            fields_path=self.scoring_fields_path)
-        self._trace('evidence_pack_ready',
-                    subcriteria=len(self.evidence_pack['subcriteria']))
         if not self.use_llm:
             # 分数待 harness 看过证据包后主观给出；此处不猜分。
             self.scoring = None

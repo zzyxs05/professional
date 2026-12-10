@@ -104,14 +104,30 @@ OWASP MASVS 把移动应用安全控制分为八组：STORAGE、CRYPTO、AUTH、
 
 | MASVS 组 | 本项目对应 | 覆盖程度 |
 |----------|-----------|----------|
-| MASVS-PLATFORM | R-MAN-01（导出组件）、R-MAN-05（敏感广播）、R-PERM-02（非交互组件） | 部分 |
-| MASVS-NETWORK | R-MAN-03（明文流量）、R-STR-02（内网端点）、R-NET-01/02（证书校验/SSL 错误） | 较好 |
+| MASVS-PLATFORM | R-MAN-01（导出组件）、R-MAN-05（敏感广播）、R-PERM-02（非交互组件）、**R-MAN-04（调试与备份）**、**R-PERM-01（调度×敏感 API）**、**R-PERM-03（声明与使用不一致）** | 部分 |
+| MASVS-NETWORK | R-MAN-03（明文流量）、R-STR-02（内网端点）、R-NET-01（证书校验）、**R-NET-02（SSL 错误处理）** | 较好 |
 | MASVS-CODE | R-CODE-01（动态加载）、R-CODE-02（WebView 组合） | 部分 |
 | MASVS-STORAGE | R-STR-01（硬编码凭据） | 很弱（不做文件存储/数据库检查） |
 | MASVS-CRYPTO | 无 | 未覆盖 |
 | MASVS-AUTH | 无 | 未覆盖 |
-| MASVS-RESILIENCE | 无（加固样本直接排除） | 明确不做 |
-| MASVS-PRIVACY | 间接（危险权限 R-MAN-02） | 很弱 |
+| MASVS-RESILIENCE | 无（加固样本直接排除）；**R-MAN-04 的 debuggable/allowBackup 部分相关但不属加固** | 明确不做 |
+| MASVS-PRIVACY | 间接（危险权限 R-MAN-02）、**R-PERM-03（权限声明与实际使用比对）** | 很弱 |
+
+**14 条规则映射完整性（12-09 第三方审查 ISSUE-009）**：上表已覆盖全部 14 条规则，
+逐条核对如下——R-MAN-01/02/03/04/05、R-PERM-01/02/03、R-STR-01/02、R-CODE-01/02、R-NET-01/02。
+原表漏了 4 条（R-MAN-04、R-PERM-01、R-PERM-03、R-NET-02），已补入（加粗项）。
+
+补入项的映射依据：
+
+- **R-MAN-04**（调试与备份风险）→ MASVS-PLATFORM。`debuggable`/`allowBackup` 属平台配置项；
+  与 MASVS-RESILIENCE 的"抗逆向"意图部分重叠，但本项目判的是配置事实而非加固能力，故归 PLATFORM 并注明"部分"。
+- **R-PERM-01**（调度×敏感 API 组合）→ MASVS-PLATFORM。调度原语与敏感 API 的组合属组件交互面。
+- **R-PERM-03**（声明与使用不一致）→ MASVS-PLATFORM + MASVS-PRIVACY。声明侧属平台权限模型，
+  "声明了但未使用/使用了但未声明"同时是隐私最小化问题，故两处都记。
+- **R-NET-02**（SSL 错误处理）→ MASVS-NETWORK。与 R-NET-01 同组，属传输层校验。
+
+> 未覆盖组（CRYPTO / AUTH / RESILIENCE）不是遗漏，是范围声明：见 `docs/requirements.md` §6「明确不做」。
+> 报告的覆盖声明必须体现这个边界，否则"未发现"会被误读成"安全"。
 
 **这张表要说清一件事：本项目不是"移动应用安全的全量检查工具"。** 它只覆盖静态可判、且能给出机械证据的那一部分。报告里的覆盖声明必须体现这个边界，否则"未发现"会被误读成"安全"。
 
@@ -143,7 +159,16 @@ OWASP Top 10 for LLM Applications 把 Overreliance（过度依赖模型输出、
 
 对本项目的推导：**模型只允许出现在"提疑"和"复核"两个位置，且输出必须落到固定 schema；升级为"已确认"只能走机械钉证据（ADR-0004）。** 模型原声另设 observations 区，与结论分离。
 
-来源：<https://owasp.org/projects/top-10-for-large-language-model-applications>（LLM09 Overreliance；访问日期见 §8）。
+来源：<https://owasp.org/projects/top-10-for-large-language-model-applications>（原 LLM09 Overreliance；访问日期见 §8）。
+
+> **编号漂移说明（2026-12-10 复核）**：本条原引「LLM09 Overreliance」是 **2023-24 版**的编号。
+> OWASP 已把该项目扩展为 GenAI Security Project，当前（2025 版）Top 10 中
+> **LLM09 是 Misinformation**，Overreliance 已不在 2025 版条目里；最新列表在
+> <https://genai.owasp.org/llm-top-10/>。
+> 本节论述的「过度依赖模型输出」这一风险本身仍然成立，但**不要再按 LLM09 引用**——
+> 按 2025 版口径，与本节最接近的是 LLM09 Misinformation（含模型输出不可靠、
+> 未经核实地被采信）与 LLM05 Improper Output Handling。
+> 引用时应写明版本，避免读者按当前编号找不到对应条目。
 
 ---
 
@@ -186,3 +211,19 @@ OWASP Top 10 for LLM Applications 把 Overreliance（过度依赖模型输出、
 | 6 | <https://github.com/rednaga/APKiD> | APKiD 的 YARA 实现与检测对象 | 2026-10-26 |
 | 7 | <https://github.com/skylot/jadx> | jadx 的反编译定位 | 2026-10-26 |
 | 8 | <https://owasp.org/projects/top-10-for-large-language-model-applications> | LLM09 Overreliance | 2026-10-26 |
+
+> **8 条引用逐条复核结果（2026-12-10）**：全部链接可访问，内容与本报告描述一致。
+>
+> | # | 来源 | 核对结论 |
+> |---|------|---------|
+> | 1 | MobSF | 一致：静态+动态分析、REST API/CLI、DevSecOps 集成 |
+> | 2 | MASVS | 一致：八个控制组名称逐字相同；**已无 L1/L2 验证级别**（与本报告"v2.0 已取消验证级别"一致） |
+> | 3 | MASTG-TECH-0165 | 一致：标题为 Identifying Compilers, Obfuscators, and Packers，明确用 APKiD 并给出输出示例 |
+> | 4 | apkleaks | 一致：用 jadx 反编译 + `regexes.json` 正则匹配；只做模式匹配，不验证密钥有效性 |
+> | 5 | Androguard | 一致：DEX/APK/AXML/ARSC 解析 + 反汇编 + 可作库调用（文档版本 3.3.5） |
+> | 6 | APKiD | 一致：YARA 实现（yara-python），检测编译器/加固/混淆器（文档版本 3.2.0） |
+> | 7 | jadx | 一致：Dex to Java 反编译器，支持 apk/dex/jar/class/smali/arsc 等输入 |
+> | 8 | OWASP LLM Top 10 | **编号已漂移**：原 LLM09 Overreliance 是 2023-24 版编号；2025 版 LLM09 为 Misinformation。已在 §5 加漂移说明 |
+>
+> 复核方式：逐条打开链接，核对页面是否可访问、所述能力是否与本报告描述一致。
+> 版本会漂移（MobSF/APKiD/Androguard/jadx 均在活跃维护），本表结论以 2026-12-10 为准。

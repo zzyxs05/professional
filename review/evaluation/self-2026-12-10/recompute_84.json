@@ -1,0 +1,768 @@
+{
+  "total": 84,
+  "pass": 84,
+  "FP": 0,
+  "M": 0,
+  "T": 0,
+  "W": 0,
+  "points": [
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-MAN-01",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-MAN-02",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-MAN-03",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-MAN-04",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-MAN-05",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-PERM-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-PERM-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-PERM-03",
+      "expect": "EXPECTED_HIT:REVIEW",
+      "status": "已确认",
+      "missing_evidence": [
+        "机械层已完成：扫描自有代码 7 个文件；检索 7 项权限对应的 API 使用模式（例：Landroid/media/MediaRecorder;->、Landroid/media/AudioRecord;->）均无命中；隐藏调用通道检测（反射/JNI/动态加载）：无"
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-STR-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-STR-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-CODE-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-CODE-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-NET-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad01",
+      "run_id": "RUN-20261126-205219-3356097a",
+      "rule": "R-NET-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-MAN-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-MAN-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-MAN-03",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-MAN-04",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-MAN-05",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-PERM-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-PERM-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-PERM-03",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-STR-01",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-STR-02",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-CODE-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-CODE-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-NET-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad02",
+      "run_id": "RUN-20261126-205330-232666b8",
+      "rule": "R-NET-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-MAN-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-MAN-02",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-MAN-03",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-MAN-04",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-MAN-05",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-PERM-01",
+      "expect": "EXPECTED_HIT:REVIEW",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-PERM-02",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-PERM-03",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-STR-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-STR-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-CODE-01",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-CODE-02",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-NET-01",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad03",
+      "run_id": "RUN-20261126-205405-21cf5a06",
+      "rule": "R-NET-02",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-MAN-01",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-MAN-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-MAN-03",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-MAN-04",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-MAN-05",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-PERM-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-PERM-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-PERM-03",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-STR-01",
+      "expect": "EXPECTED_HIT:CONFIRMED",
+      "status": "已确认",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-STR-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-CODE-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-CODE-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-NET-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "bad04",
+      "run_id": "RUN-20261126-205537-e1152264",
+      "rule": "R-NET-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-MAN-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-MAN-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-MAN-03",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-MAN-04",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-MAN-05",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-PERM-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-PERM-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-PERM-03",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-STR-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-STR-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-CODE-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-CODE-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-NET-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good01",
+      "run_id": "RUN-20261126-205607-4cbacbdd",
+      "rule": "R-NET-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-MAN-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-MAN-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-MAN-03",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-MAN-04",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-MAN-05",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-PERM-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-PERM-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-PERM-03",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-STR-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-STR-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-CODE-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-CODE-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-NET-01",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    },
+    {
+      "sample": "good02",
+      "run_id": "RUN-20261126-205617-710b457d",
+      "rule": "R-NET-02",
+      "expect": "EXPECTED_SILENT",
+      "status": "无法判定",
+      "missing_evidence": [],
+      "verdict": "PASS"
+    }
+  ]
+}

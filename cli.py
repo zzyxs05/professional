@@ -137,6 +137,7 @@ def cmd_analyze(args):
         # ---- 通道 B
         runner.sm.advance('CHANNEL_B')
         b_result = run_channel_b(ctx, hits_by_rule, runner, store,
+                                 force_off=getattr(args, 'no_channel_b', False),
                                  model_name=getattr(args, 'model', None))
         if b_result.ran:
             print('[channel B] 运行（模型：%s，调用 %d 次）' % (b_result.model, b_result.calls))
@@ -366,6 +367,9 @@ def main(argv=None):
                       help='演练模式：跑完整链路但不写入 evidence/（调准则/实验用，避免污染运行正本）')
     p_an.add_argument('--model', default=None,
                       help='按 key.txt 里的模型名指定 B 通道模型（默认第一行）；名字不存在即报错，不回退')
+    p_an.add_argument('--no-channel-b', action='store_true',
+                      help='不运行通道 B（不调模型、不联网）：只出 A 通道确定性结论，'
+                           'B 通道进 coverage.not_checked。用于离线复现验证与受控重跑')
 
     p_rg = sub.add_parser('register', help='登记样本（打印待粘贴条目，不写 registry）')
     p_rg.add_argument('apk')

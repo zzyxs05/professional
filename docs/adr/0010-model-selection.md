@@ -62,8 +62,8 @@ R-1 横向评测已于 2026-11-25 完成（4 模型 × 13 样本 52/52，见本�
 
 | 证据 | 位置 | 说明 |
 |------|------|------|
-| 真实模型连测 | `experiments.md` 实验 4 | B1/B2 全流程、逐轮缺陷与修复、成本规则 |
-| 汇总任务实测 | `experiments.md` 实验 5 | 模型算错数字 → 改为程序供数 |
+| 真实模型连测 | `docs/experiments.md` 实验 4 | B1/B2 全流程、逐轮缺陷与修复、成本规则 |
+| 汇总任务实测 | `docs/experiments.md` 实验 5 | 模型算错数字 → 改为程序供数 |
 | 生成记录 | `review/summary_gen_record.json` | 模型输入/输出/耗时的原始记录 |
 | 版本绑定 | `evidence/RUN-*/report.json` | `versions.channel_b_model` 字段 |
 | 接入实现 | `core/channel_b.py`、`evaluator/llm.py` | 标准库 HTTP，无 SDK |

@@ -154,9 +154,16 @@ def run_channel_b(ctx, hits_by_rule, runner, store, force_off=False,
 
     model_name 可选：按 key.txt 里的模型名选配置；不传仍取第一行，行为不变。
     名字不匹配时不静默回退到别的模型——直接报未配置，避免横向评测跑错模型。
+
+    force_off=True：显式不运行 B 通道（离线复现验证/受控重跑用）。理由必须与
+    「key.txt 缺失」区分开——两者对复核者是不同的信息：前者是主动选择不查，
+    后者是环境缺件。写成同一个理由会让覆盖声明误导读者。
     """
     res = BResult()
-    cfgs = [] if force_off else load_key_config(ctx.project_root)
+    if force_off:
+        res.reason = '显式禁用（--no-channel-b：离线确定性运行，不调模型）——B 通道未运行'
+        return res
+    cfgs = load_key_config(ctx.project_root)
     if not cfgs:
         res.reason = '未配置模型（key.txt 缺失或不可解析）——B 通道未运行'
         return res

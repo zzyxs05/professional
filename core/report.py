@@ -41,6 +41,8 @@ def render_md(report, meta_extra=None):
             lines.append('- %s：%s' % (k, v))
     lines.append('')
     lines.append('> 证据层级说明：本项目只读、不执行被测 APK，全部证据层级上限为 STATIC。')
+    lines.append('> 签署：本报告不含签署字段。签署状态以 `docs/signoff.md` 为唯一来源，'
+                 '本文件不复制、不回填签署值。')
     lines.append('')
 
     cov = report['coverage']
@@ -83,8 +85,11 @@ def render_md(report, meta_extra=None):
         for i, c in enumerate(items, 1):
             lines.append('### %d. %s · %s' % (i, c['criterion_id'], c.get('scope', '')))
             lines.append('')
-            lines.append('- 状态：%s ｜ 通道：%s ｜ 人工签署：%s'
-                         % (c['status'], c['channel'], c.get('human_signoff', 'pending')))
+            # 签署字段不在报告里渲染：report.md 与 report.json 曾在同一份结果上给出
+            # 互相矛盾的签署状态（json 写签署值、md 写 pending），根因是签署值由人工
+            # 回填进 evidence/ 正本、而渲染层读不到。签署唯一来源是 docs/signoff.md，
+            # 这里不显示、不推断、不回填——读不到就不写，不写"pending"冒充未签。
+            lines.append('- 状态：%s ｜ 通道：%s' % (c['status'], c['channel']))
             if c.get('evidence_ids'):
                 lines.append('- 证据：%s' % ', '.join('`%s`' % e for e in c['evidence_ids']))
             loc = c.get('location', '')
@@ -119,7 +124,8 @@ def render_md(report, meta_extra=None):
 
     lines.append('---')
     lines.append('*本报告由 apkaudit 生成（规则包 %s）。复核方式：按定位坐标直达原文，'
-                 '比对 raw_snippet 与证据 JSONL；结论未经人工签署前不生效。*'
+                 '比对 raw_snippet 与证据 JSONL；签署状态见 `docs/signoff.md`，'
+                 '未经签署的结论不生效。*'
                  % report['versions'].get('rule_pack'))
     return '\n'.join(lines) + '\n'
 
