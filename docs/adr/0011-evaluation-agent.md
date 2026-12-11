@@ -120,3 +120,30 @@ Trajectory append-only 会话日志、沙箱、多种 preset）。
 当时模型主样本自评曾暴露「历史正本 0.1.3 / 契约 0.1.4」版本错配，按
 「旧证据不判新版本」输出 `INSUFFICIENT_EVIDENCE` 与最小补查；该问题已通过
 0.1.6/0.1.7 重跑新正本消除（见 `docs/version-waiver.md`）。
+
+## 附录 A · 被否方案的对照数字（2026-12-11 补记）
+
+> 上文「理由」一节是判断，判断容易被读成"作者偏好"。本附录把五条理由拆成可核的对照项：
+> **我方一列全部可用脚本复算**；DSH 一列取自其公开仓库与文档（2026-12-11 检索），
+> **未安装、未跑基准**，属引用而非实测——凡引用均给出来源，便于读者自行核对。
+
+| 维度 | 本方案（实测） | DSH（引用） | 本侧怎么核 |
+|---|---|---|---|
+| 运行时依赖 | **0 个第三方包**：26 个顶层导入全为标准库（`sys.stdlib_module_names` 比对） | Node.js `^22.19 \|\| >=24`；pnpm monorepo，**50+ 包** | 全仓 AST 扫 import，剔除标准库与本地包后为空 |
+| 安装成本 | 无安装、无构建：`python cli.py evaluate` 直接跑 | `npx @deepseek-ai/dsh web`，需 Node 环境与 npm 安装 | `python -c "import cli"` 即可 |
+| 工具面 | **4 个**：`get_approved_contract` / `list_evidence` / `read_evidence` / `request_registered_test` | Standard 模式常规编排；Minimal 模式仍保留 **Shell + 文件编辑** | `evaluator/tools.py` 只有这四个 `def`，`dispatch()` 白名单分派 |
+| 子进程 | 只有 `java`（apktool），路径项目内 `.tools/` | 沙箱内可执行 shell 命令（Node `worker_threads`，Linux 用 landlock 隔离） | `grep -rn subprocess core/` 仅 adapters 调 java |
+| 判定权 | 四状态由程序收口，模型只出 observations / suggested_checks | 模型自主编排工具，审批门控后执行 | `evaluator/agent.py::_mechanical_verdict` |
+| 预算与停止 | 硬上限 **10 次模型调用 / 5 次注册补测**，写进 `meta.budget` | 由 preset 与审批策略决定，无本项目的固定上限 | `Budget(max_model_calls=10, max_tests=5)` |
+| 隔离方式 | 数据层：`contract.py` 按目标加载契约 + 路径白名单 | 进程/内核层：worker 线程 + landlock（仅 Linux） | `evaluator/tools.py::_safe_path` |
+| 可复现抓手 | 轨迹 JSONL + 判定指纹（不含时间/模型文本） | 会话日志可重放（快照测试，需无密钥重放） | `verdict_digest` 同快照重跑一致 |
+| 成熟度 | 规则包 0.1.8，六样本正本 + 138 单测 + 84 判点 | **0.1.0-rc.5 开发者预览**，README 明写"未来将出现破坏兼容性的变更" | `docs/changes.md` 版本序列 |
+
+**结论未变**：不引入 DSH。变化的是依据强度——原来"权限面更小、依赖更少"是主张，
+现在括号里的数字都能自己算一遍。反过来也要说清：本附录**不主张 DSH 不好**，
+它在可重放会话、内核级隔离、Web UI 上明显强于本方案；不用它是因为本项目冻结了
+「零第三方运行时依赖」与「不提供任意 Shell」两条需求，不是因为它差。
+
+**来源**：`github.com/wxj-1019/deepseek-harness/blob/master/README.zh.md`（Node 版本、npx 启动、沙箱、破坏性变更提示）；
+`agent.csdn.net/6a7ddf7f10ee7a33f29aac8e.html`（pnpm monorepo 50+ 包、TypeScript/ESM、0.1.0-rc.5）；
+`cloud.tencent.com/developer/article/2727482`（四种 preset、Minimal 保留 Shell 与文件编辑）。检索日期 2026-12-11。
