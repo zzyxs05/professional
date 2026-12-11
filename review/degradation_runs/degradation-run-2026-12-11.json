@@ -1,0 +1,162 @@
+{
+  "title": "降级路径运行记录（补齐三条：无 key / 无 java / 解码失败；演练模式，不写入 evidence/）",
+  "generated_at": "2026-12-11T06:46:00Z",
+  "python": "3.14.8",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "git_head": "0af2822",
+  "discipline": "全部用 --no-evidence，产物写临时区后把可观察结果摘到本文件；evidence/ 正本零写入。本文件属 review/ 解释层，不是正本。",
+  "why": "前一份记录只覆盖 --no-channel-b 与 --force-decode（且后者解码成功），S1 功能验证扣的 1 分正是「无 key / 无 java / 解码失败三条从未触发」。本次把三条补齐。",
+  "cases": [
+    {
+      "case": "no_key",
+      "command": "mv key.txt key.txt.bak && python cli.py analyze lab/apks/bad01.apk --no-evidence",
+      "exit_code": 0,
+      "run_id": "RUN-20261211-144402-3356097a",
+      "expectation": "key.txt 缺失时 B 不得静默通过，必须进 coverage.not_checked 并写明原因；A 通道结果不受影响",
+      "observed": {
+        "channel_b": "未运行：未配置模型（key.txt 缺失或不可解析）——B 通道未运行",
+        "hits": 21,
+        "hits_detail": "R-MAN-01(4) R-MAN-02(11) R-MAN-03(2) R-MAN-04(2) R-MAN-05(1) R-PERM-03(1)",
+        "结论": "已确认 6 / 待复核 0 / 无法判定 8（共 14 条标准结论，无 R-B）",
+        "coverage": {
+          "checked": 14,
+          "not_checked": [
+            "通道 B（未配置模型（key.txt 缺失或不可解析）——B 通道未运行）"
+          ],
+          "decode_failed": false
+        }
+      },
+      "verdict": "PASS",
+      "note": "A 通道 21 处命中与开 B 的正本一致（正本 21 处），B 只影响 R-B 疑点"
+    },
+    {
+      "case": "no_java",
+      "command": "env -u JAVA_HOME PATH=/c/Windows/System32 <python> cli.py analyze lab/apks/bad01.apk --no-evidence --no-channel-b",
+      "exit_code": 0,
+      "run_id": "RUN-20261211-144528-3356097a",
+      "expectation": "找不到 java 时不得崩溃；P/C/N 类（依赖 smali）进 not_checked，M/S 类照跑",
+      "observed": {
+        "toolchain": "不可用（未找到 java（.tools/JRE、JAVA_HOME、PATH 均无））",
+        "decode": "降级：工具链不可用",
+        "hits": 19,
+        "hits_detail": "R-MAN-01(4) R-MAN-02(11) R-MAN-03(1) R-MAN-04(2) R-MAN-05(1)",
+        "结论": "已确认 5 / 待复核 0 / 无法判定 9",
+        "coverage": {
+          "checked": 8,
+          "not_checked": [
+            "R-PERM-01（数据源未覆盖：缺少 smali_src(apktool)）",
+            "R-PERM-02（…缺少 manifest(自研AXML)+smali_src(apktool)）",
+            "R-PERM-03（…）",
+            "R-CODE-02（…缺少 smali_src(apktool)）",
+            "R-NET-01（…）",
+            "R-NET-02（…）",
+            "通道 B（显式禁用…）"
+          ],
+          "decode_failed": false,
+          "decode_note": "工具链不可用：不可用（未找到 java（.tools/JRE、JAVA_HOME、PATH 均无））"
+        }
+      },
+      "verdict": "PASS（行为）",
+      "note": "触发 finding F-1：decode_failed 被写成 False 而 decode_note 写明失败"
+    },
+    {
+      "case": "decode_fail",
+      "command": "（把 bad01.apk 的 resources.arsc 替换为垃圾字节，其余条目原样）python cli.py analyze <broken>.apk --no-evidence --no-channel-b",
+      "exit_code": 0,
+      "run_id": "RUN-20261211-144543-7acdc7ef",
+      "expectation": "apktool 失败但 zip/manifest 可读时，M/S 类照跑、依赖 smali 的规则进 not_checked，报告不崩",
+      "observed": {
+        "decode": "降级：apktool 返回码 1；manifest=False smali_dirs=['smali']",
+        "hits": 19,
+        "hits_detail": "R-MAN-01(4) R-MAN-02(11) R-MAN-03(1) R-MAN-04(2) R-MAN-05(1)",
+        "结论": "已确认 5 / 待复核 0 / 无法判定 9",
+        "coverage": {
+          "checked": 8,
+          "not_checked": [
+            "R-PERM-01…",
+            "R-PERM-02…",
+            "R-PERM-03…",
+            "R-CODE-02…",
+            "R-NET-01…",
+            "R-NET-02…",
+            "通道 B（显式禁用…）"
+          ],
+          "decode_failed": false,
+          "decode_note": "apktool 返回码 1；manifest=False smali_dirs=['smali']"
+        }
+      },
+      "verdict": "PASS（行为）",
+      "note": "同一 finding F-1"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "中",
+      "where": "cli.py::cmd_analyze 第 113-116 行",
+      "what": "非样本级失败路径下 `coverage['decode_failed'] = False` 被硬置，紧接着 `coverage['decode_note']` 写入真实解码错误。结果：字段说没失败、note 说失败了，同一份报告自相矛盾。",
+      "evidence": "no_java 与 decode_fail 两次运行均复现：decode_failed=false + decode_note='apktool 返回码 1…' / '工具链不可用…'",
+      "impact": "不影响 14 条结论与 84 判点；影响覆盖声明可信度——A-07「能降级」的验收点、以及读者按 decode_failed 过滤证据时会漏掉降级事实。样本级失败路径（manifest 解析失败）里该字段是 `not decode.ok`，是对的。",
+      "fix_suggestion": "改为 `coverage['decode_failed'] = not decode.ok`。属报告字段修正，不改判定条件，但仍需记 changes、重跑 84 判点与 e2e（A-09/A-07）后升一版。本次未改动代码。",
+      "status": "已修复（S190）：decode_failed 改为 not decode.ok，两分支共用 _apply_decode_status"
+    },
+    {
+      "id": "F-2",
+      "severity": "中",
+      "where": "tests/test_degradation.py::TestDecodeFailedCoverage（15 例中的 5 例）",
+      "what": "该组用例没有调用 cli.py 的真实分支：`_sample_failed_coverage()` 自建一个 dict，里面直接写 `'decode_failed': True`，再断言这个 dict 的字段为 True。断言对象是测试自己造的值，不经过被测代码，因此 F-1 那种「字段被硬置 false」的缺陷不可能被它抓到。",
+      "evidence": "tests/test_degradation.py:134-186；`grep -rn \"cmd_analyze\" tests/` 无命中；docs/changes.md S139 却据此宣称「解码失败 → decode_failed=true 从代码可读变为可回归判据」。",
+      "impact": "134 单测全过不代表降级路径被回归覆盖；S139 的结论被高估。同类「复刻式」用例还会掩盖其他分支的行为差异。",
+      "fix_suggestion": "改为调用真实入口：起一个坏的 apk（resources.arsc 换垃圾字节）跑 cmd_analyze 的失败分支，或把覆盖声明的构造抽成 cli 内的纯函数再直接测该函数。若短期不改，应在 S139 与 TASKS 里把这条降级为「文档性用例」。",
+      "status": "已修复（S190-2）：用例改调真实实现，新增 4 例不变式断言；单测 134→138"
+    },
+    {
+      "id": "F-3",
+      "severity": "低",
+      "where": "本次演练方法",
+      "what": "无 java 时 B 通道仍能正常运行（未关 B 的一次运行调用模型 6 次，结论 5 确认 / 2 待复核 / 9 无法判定）。",
+      "impact": "说明 A、B 两条通道的降级互相独立，属正向事实；但记录成本时要算上这 6 次调用。",
+      "status": "记录"
+    }
+  ],
+  "summary": "三条降级路径均已实测：无 key / 无 java / 解码失败都不崩溃，都进覆盖声明，A 通道结论在可判范围内与正本一致。命中数 21→19 的差额可逐项对上：R-MAN-03 少 1（manifest+res_decoded，res 不可用）、R-PERM-03 少 1（smali 缺失）；另有 6 条依赖 smali 的规则整条进 not_checked（PERM-01/02/03、CODE-02、NET-01/02）。同时发现报告字段 F-1（decode_failed 自相矛盾），交负责人处置。 另发现 F-2：解码失败那组单测是自造 dict 自断言，不经过被测代码，所以 134 全过也没拦住 F-1。",
+  "after_fix": {
+    "fixed_at": "2026-12-11T14:53+08:00",
+    "change_entry": "docs/changes.md S190 / S190-2",
+    "why": "F-1 修完后同三条路径复测，确认字段与 decode_note 不再矛盾。",
+    "cases": [
+      {
+        "case": "decode_fail",
+        "run_id": "RUN-20261211-145315-7acdc7ef",
+        "decode_failed": true,
+        "decode_note": "apktool 返回码 1；manifest=False smali_dirs=['smali']",
+        "hits": 19,
+        "结论": "5/0/9",
+        "coverage": "8 checked / 7 not_checked"
+      },
+      {
+        "case": "no_java",
+        "run_id": "RUN-20261211-145326-3356097a",
+        "decode_failed": true,
+        "decode_note": "工具链不可用：不可用（未找到 java（.tools/JRE、JAVA_HOME、PATH 均无））",
+        "hits": 19,
+        "结论": "5/0/9",
+        "coverage": "8 checked / 7 not_checked"
+      },
+      {
+        "case": "no_key",
+        "run_id": "RUN-20261211-145331-3356097a",
+        "decode_failed": false,
+        "decode_note": "",
+        "hits": 21,
+        "结论": "6/0/8",
+        "coverage": "14 checked / 1 not_checked（通道 B 未配置）"
+      }
+    ],
+    "regression": {
+      "unittest": "138 例 OK",
+      "truth_check": "84 一致 / 硬错 0 / 噪声 0",
+      "e2e": "PASS（A-01 六样本、A-09 两次一致）"
+    }
+  }
+}

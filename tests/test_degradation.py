@@ -22,6 +22,15 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from core import registry
 from core.channel_b import run_channel_b
+from cli import _apply_decode_status
+
+
+class _Decode(object):
+    """decode 结果的最小替身：只带 ok / error，与 adapters.DecodeResult 的读取面一致。"""
+
+    def __init__(self, ok, error=''):
+        self.ok = ok
+        self.error = error
 
 
 class _Ctx(object):
@@ -135,14 +144,17 @@ class TestDecodeFailedCoverage(unittest.TestCase):
     """降级支 3：解码/manifest 解析失败 → decode_failed=true + 全部无法判定。"""
 
     def _sample_failed_coverage(self, fail_reason):
-        """复刻 cli.py 样本级失败分支的覆盖声明与结论构造（不跑真实 APK）。"""
+        """样本级失败分支的覆盖声明与结论。
+
+        decode 两个字段不在这里手写，走 cli 的真实实现——否则断言的是测试自己
+        写进去的值（F-2：同义反复，拦不住 F-1 那种把字段硬置 false 的缺陷）。
+        """
         coverage = {
             'checked': [],
             'not_checked': ['全部规则（manifest 数据源不可用：%s）' % fail_reason],
-            'decode_failed': True,
-            'decode_note': fail_reason,
             'notes': [],
         }
+        _apply_decode_status(coverage, _Decode(False, fail_reason))
         conclusions = [{
             'criterion_id': rid,
             'status': registry.STATUS_UNDECIDED,
@@ -191,6 +203,39 @@ class TestDecodeFailedCoverage(unittest.TestCase):
         self.assertFalse([c for c in concl
                           if c['status'] in (registry.STATUS_CONFIRMED,
                                              registry.STATUS_REVIEW)])
+
+
+class TestDecodeFailedButSampleOk(unittest.TestCase):
+    """降级支 3b：apktool 失败但 manifest 可读（真实出现的那条路径）。
+
+    F-1：`cli.py` 曾在非样本级失败分支把 `decode_failed` 硬置 false，同报告里
+    `decode_note` 却写着「apktool 返回码 1」。这里断言 cli 的真实实现，
+    不是复刻的 dict——复刻的断言拦不住这类缺陷（F-2）。
+    """
+
+    def test_failed_decode_sets_flag_true(self):
+        cov = {}
+        _apply_decode_status(cov, _Decode(False, 'apktool 返回码 1'))
+        self.assertTrue(cov['decode_failed'])
+
+    def test_failed_decode_records_note(self):
+        cov = {}
+        _apply_decode_status(cov, _Decode(False, 'apktool 返回码 1'))
+        self.assertIn('apktool', cov['decode_note'])
+
+    def test_ok_decode_keeps_false_and_empty_note(self):
+        cov = {}
+        _apply_decode_status(cov, _Decode(True))
+        self.assertFalse(cov['decode_failed'])
+        self.assertEqual(cov['decode_note'], '')
+
+    def test_flag_and_note_never_contradict(self):
+        # 核心不变式：失败必有 note、成功必无 note，字段与 note 同源
+        for ok, err in ((True, ''), (False, 'boom'), (True, '忽略的旧错误')):
+            cov = {}
+            _apply_decode_status(cov, _Decode(ok, err))
+            self.assertEqual(cov['decode_failed'], not ok)
+            self.assertEqual(bool(cov['decode_note']), not ok)
 
 
 if __name__ == '__main__':

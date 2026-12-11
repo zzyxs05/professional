@@ -1109,3 +1109,31 @@ B 组（对抗组）非本组成员。
 - `review/redteam_task_list.md` 基线声明（0.1.6 / `6276391`）是该文核对当时的基线，保留；仅改会误导复跑者的单测数注释。
 
 **回归**：134 单测全过；84 判点一致 84、硬错 0、噪声 0；K-1~K-6 快路径 6/6。本次未触碰规则、判定口径与任何 `evidence/` 正本、真值表、rubric、fields.json、校准记录。
+
+---
+
+## 2026-12-11 · 降级覆盖声明字段修正（S190）
+
+> 触发：按 S1 功能验证要求补做三条降级演练（无 key / 无 java / 解码失败），演练本身发现 F-1/F-2，
+> 记录见 `review/degradation_runs/degradation-run-2026-12-11.json`。
+> **判定条件未变**：14 条规则的数据源、`max_status` 档位、误报口径一律不动；改的是覆盖声明里的一个布尔字段与它的测试。
+
+| # | 变更 | 性质 | 影响 |
+|---|------|------|------|
+| S190 | **`coverage.decode_failed` 与 `decode_note` 同源**：`cli.py` 新增 `_apply_decode_status(coverage, decode)`，两处分支共用；原 `coverage['decode_failed'] = False`（硬置）改为 `not decode.ok`。此前 apktool 失败但 manifest 可读时，字段写 false、`decode_note` 写「apktool 返回码 1」，同一份报告自相矛盾 | 缺陷修复（报告字段） | 降级运行（无 java / 解码失败）的覆盖声明由 false 变 true；正常路径不变（`decode.ok=True` 仍为 false）。14 条结论与 84 判点不受影响 |
+| S190-2 | **对应单测不再自造 dict 自断言**：`tests/test_degradation.py` 的 `TestDecodeFailedCoverage` 改为调用真实实现；新增 `TestDecodeFailedButSampleOk` 4 例，断言「失败必有 note、成功必无 note」的不变式。15 → 19 例，单测总数 134 → 138 | 测试修复 | 「不静默跳过」从复刻断言变为真回归判据；F-1 这类把字段硬置的缺陷今后会被抓到 |
+
+**版本口径**：`RULE_PACK_VERSION` 保持 **0.1.8**。本次未改任何规则判定条件，只改覆盖声明字段与测试；
+按 HARNESS §1.3 第 1 条，bump 版本的条件是「改规则/阈值/schema」，本次不属于——但因为它改变了降级运行 `report.json` 的字段值，
+若需要区分「修前/修后」的降级产物，以 `meta.json` 的 `created` 与本文为准，不另造版本号。
+
+**回归**（全部重跑）：
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| 单测 | 138 例 · OK | `review/test_runs/unittest-2026-12-11.md` |
+| 84 判点 | 一致 84 · 硬错 0 · 噪声 0 | `scripts/truth_check.py --no-run` |
+| e2e | A-01 六样本 OK；A-09 两次运行结论逐字段一致；汇总 PASS | `scripts/e2e.py --no-evidence` |
+| 三条降级复测 | 无 java / 解码失败 → `decode_failed=true`；无 key → `false`（解码成功） | `review/degradation_runs/degradation-run-2026-12-11.json` §after_fix |
+
+**未做**：未改 `docs/specification.md` 的 A-07 验收条件（条件没变，只是现在真有证据）；未动任何 `evidence/` 正本、真值表、rubric、fields.json。

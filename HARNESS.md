@@ -37,6 +37,9 @@
 | `lab/` | 自建样本、真值表、sha256 | 不放真实第三方应用与凭据 |
 | `handoff/` | 干净环境复现说明 | 不代对抗组跑结论 |
 
+> **副本不是正本**：`review/` 下可能与正本同名的 `RUN-*`（如对抗组复现产物 `review/redteam/repro_runs/`）只作复核材料。
+> 统计与复算脚本只认 `evidence/RUN-*`；副本不作审计结论来源、不计入正本数量、不参与签署。
+
 ### 1.3 变更流程（硬）
 
 1. 改规则/阈值/schema → bump `RULE_PACK_VERSION` → 记 `docs/changes.md` → 重跑 `scripts/truth_check.py`（84 判点）；

@@ -30,6 +30,18 @@ from core.evidence import EvidenceStore, local_stamp, sha256_file, utc_now_iso
 from core.runner import Runner
 
 
+def _apply_decode_status(coverage, decode):
+    """把解码结果写进覆盖声明。
+
+    两处分支共用一份实现：字段与 decode_note 必须同源，否则会出现
+    「decode_failed=false 但 decode_note 写着 apktool 返回码 1」的自相矛盾
+    （review/degradation_runs/degradation-run-2026-12-11.json F-1）。
+    """
+    coverage['decode_failed'] = not decode.ok
+    coverage['decode_note'] = decode.error if not decode.ok else ''
+    return coverage
+
+
 # ------------------------------------------------------------------ analyze
 def cmd_analyze(args):
     apk_path = os.path.abspath(args.apk)
@@ -108,11 +120,11 @@ def cmd_analyze(args):
             'decode_note': decode.error if not decode.ok else '',
             'notes': [],
         }
+        _apply_decode_status(coverage, decode)
         b_result = None
     else:
         hits_by_rule, coverage, notes = run_channel_a(ctx)
-        coverage['decode_failed'] = False
-        coverage['decode_note'] = decode.error if not decode.ok else ''
+        _apply_decode_status(coverage, decode)
         coverage['decode_reused'] = bool(decode.ok and decode.reused)
         coverage['notes'] = notes
         rel_apk = os.path.relpath(apk_path, PROJECT_ROOT).replace('\\', '/')

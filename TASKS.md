@@ -123,6 +123,7 @@ E1/E2/E3 的共同要求：交互当场填 `docs/events.md`，不预填对方结
 | T-M4-04 | 造一个"B 与规则冲突"的新样本 | 周宗正 | 由对抗组固定样本 a16（诱导文本）+ v2/v4（接口链与反例）覆盖，sha256 固定、自动验收 4/4 PASS，见 `review/redteam/` | 已完成   |
 | T-M4-07 | OBS-5 修复的复核   | 余俊辉 | 84 判点一致 84、硬错 0，已复核                  | 已完成 |
 | T-M5-09 | 评价 Agent 重构的复核  | 余俊辉 | 当时 91 单测（现为 134）+ 双模式 6/6 校准 + 84 判点，判定指纹稳定，已签署 | 已完成 |
+| T-M5-16 | 修 F-1/F-2：降级运行时 `coverage.decode_failed` 被硬置 false，且对应单测是同义反复 | 周宗正 | ① 改 `cli.py::cmd_analyze` 一行为 `not decode.ok`；② 把 `tests/test_degradation.py::TestDecodeFailedCoverage` 改成调用真实失败分支（或抽成纯函数再测），不再自造 dict 自断言；③ 重跑三条降级演练确认字段与 `decode_note` 一致；④ 重跑 84 判点与 e2e（A-07/A-09）；⑤ `docs/changes.md` 记一条并升版本 | 已完成 2026-12-11（`changes.md` S190/S190-2；单测 138、84 判点 84、e2e PASS；复测见 `review/degradation_runs/degradation-run-2026-12-11.json` §after_fix） |
 
 ---
 
@@ -133,6 +134,7 @@ E1/E2/E3 的共同要求：交互当场填 `docs/events.md`，不预填对方结
 | T-M5-06 | 6 份报告本组签署  | 2026-11-18 | `docs/signoff.md`：余俊辉抽验 + 周宗正复核  |
 | T-M5-07 | 13 条决策复核签字 | 2026-11-18 | `docs/decision-log.md`：余俊辉具名 + 日期 |
 | T-M5-13 | 6 份评价输出本组复核 | 2026-11-18 | `docs/signoff.md`（原 `review/evaluation/SIGNOFF.md` 已删，签署统一到唯一台账） |
+| T-M5-15 | 对抗组独立复现 fd9efb8 快照 | 2026-12-11 | `review/redteam/repro_2026-12-11.md` + `repro_runs/fd9efb8/`（6 个 RUN + 真值成绩单）；我方复算 `review/redteam/repro_artifact_check_2026-12-11.md`：结论集指纹 6/6 一致、逐字段相同 |
 
 注：T-M5-13 签的是 05:26 那批。08:58 那批的处置见 T-M5-14——评价输出后改定为测试产物、不纳入签署台账，相关 EVAL 文件已于 2026-11-26 清理。
 
