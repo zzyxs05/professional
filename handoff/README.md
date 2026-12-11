@@ -79,9 +79,13 @@ python cli.py reset # 清解码缓存，不动 evidence
     `review/redteam/repro_artifact_check_2026-12-11.md`：结论集指纹 6/6 相同，`status/location/scope/missing_evidence/notes`
     逐项相同。**级别是"产物可核"，不是"我们重跑过"，也不是盲评**（交接单提供了预期值）。
     **这 6 个 RUN 是副本、不是运行正本**：不计入 24 个正本，不作为审计结论来源，也不发生签署。
-  - 我方用 `--mode peer` 评对抗组的证据**没有**——peer 需要目标项目快照 + 批准契约，
-    对抗组交付的是文档/样本/验收记录，无可评的完整项目，故未执行。E1/E2/E3 是人工对抗，已独立完成。
-  - 评价器自身的交叉使用停在"设计/离线推演 → LLM 校准"，未进入受控交叉使用。
+  - 我方用 `--mode peer` 评对抗组的项目**执行过一次**：2026-12-09 评
+    `blitzspaher-professionImprovement@b00b84d`，四状态 PASS、S1—S4 分项 86/100，
+    产出 `review/evaluation/peer-blitzspaher-professionImprovement-b00b84d/`。
+    但该次契约 `approved_by` 为 `pending`（依据目标自述验收文档提取，未经目标方与教师签署），
+    所以只能算**链路跑通**，不算受控互评。E1/E2/E3 是人工对抗，已独立完成。
+  - 评价器自身仍无**第三方判断**：换人跑同一套内核只证明可用，不构成交叉复核；
+    要补这一层，需对方用自己的评价器评本仓库，或把上条契约补齐批准。
 - 评价输出是测试产物：不进签署台账（不签字担责）；相关 EVAL 文件已于 2026-11-26 清理，
   保留在 `review/evaluation/` 的是字段核对表 `field_check.json`、说明 `field_check_notes.md`、
   校准记录与互评/自评材料。
