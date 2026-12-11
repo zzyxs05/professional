@@ -175,4 +175,15 @@
   - V-1 功能门对抗组复验通过（待复核 → 已确认）；F-01/02/03/05 回归 4/4；84/84、94/94（当时单测数；现为 134）。
   - 补充观察：旧 V-2 开 B 通道时 B1 会把档位压回待复核，纯 A 通道为已确认；
     两者均真实，复跑时注意 B 是否启用。
+- **复核补注（余俊辉 2026-12-11）**：本节回归证据**不覆盖 CHG-006 的正向路径**，理由三条——
+  ①`lab/truth/*.json` 6 样本的 `R-PERM-01` 期望值只有 `EXPECTED_SILENT` 与 `EXPECTED_HIT:REVIEW`，
+  **没有 CONFIRMED**，而 CHG-006 的核心正是"待复核 → 已确认"升档，故 84/84 保持**证明不了升档仍成立**；
+  ②用探针替换 `r_perm_01._resolve_cross_method` 跑完 134 单测：该函数被调用 3 次
+  （`test_perm01_combo_hit` / `test_perm01_single_side_silent` / `test_perm01_coexistence_stays_review`），
+  **3 次全部返回 `(None, [])`**，即单测从未走通跨方法链，只覆盖了"不该升档时不升"；
+  ③`v2_crossmethod.apk` / `v2bis_isolated.apk` 在 `review/redteam/samples/`，不在 `lab/apks/`，
+  `truth_check.py` 只读 `lab/truth` + `lab/apks`，跑不到它们。
+  **结论**：CHG-006 的功能门目前只由对抗组的 `fix_verify.py --phase regression`（人工执行，仓库无 CI 配置）
+  与 `review/model_eval/run.py` 承载，**没有自动化回归**。这是可复核性缺口，不是判定错误——
+  本次未改任何代码或真值，仅如实标注；补不补自动化回归由负责人定。
 - **状态：已实施并闭环（对抗组 2026-11-27 回执确认）。**
