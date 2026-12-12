@@ -1,0 +1,129 @@
+﻿{
+  "truth_84": {
+    "per_sample": {
+      "bad01": {
+        "PASS": 14,
+        "FP": 0,
+        "NOISE": 0,
+        "MISS": 0,
+        "TIER": 0
+      },
+      "bad02": {
+        "PASS": 14,
+        "FP": 0,
+        "NOISE": 0,
+        "MISS": 0,
+        "TIER": 0
+      },
+      "bad03": {
+        "PASS": 14,
+        "FP": 0,
+        "NOISE": 0,
+        "MISS": 0,
+        "TIER": 0
+      },
+      "bad04": {
+        "PASS": 14,
+        "FP": 0,
+        "NOISE": 0,
+        "MISS": 0,
+        "TIER": 0
+      },
+      "good01": {
+        "PASS": 14,
+        "FP": 0,
+        "NOISE": 0,
+        "MISS": 0,
+        "TIER": 0
+      },
+      "good02": {
+        "PASS": 14,
+        "FP": 0,
+        "NOISE": 0,
+        "MISS": 0,
+        "TIER": 0
+      }
+    },
+    "total": {
+      "PASS": 84,
+      "FP": 0,
+      "NOISE": 0,
+      "MISS": 0,
+      "TIER": 0
+    },
+    "passed": 84,
+    "hard_errors": 0
+  },
+  "evidence_resolution": [
+    {
+      "sample": "bad01",
+      "cited": 25,
+      "missing": []
+    },
+    {
+      "sample": "bad02",
+      "cited": 10,
+      "missing": []
+    },
+    {
+      "sample": "bad03",
+      "cited": 31,
+      "missing": []
+    },
+    {
+      "sample": "bad04",
+      "cited": 3,
+      "missing": []
+    },
+    {
+      "sample": "good01",
+      "cited": 0,
+      "missing": []
+    },
+    {
+      "sample": "good02",
+      "cited": 2,
+      "missing": []
+    }
+  ],
+  "b2_blob_hash": {
+    "blob_ok": 18,
+    "blob_bad": 0,
+    "commit": "0af2822"
+  },
+  "meta": {
+    "runs": 24,
+    "five_piece": true,
+    "unique_run_id": 24
+  },
+  "signoff": {
+    "json_pending": [
+      "RUN-20261015-145016",
+      "RUN-20261015-145503",
+      "RUN-20261015-145536",
+      "RUN-20261015-150036",
+      "RUN-20261015-150127",
+      "RUN-20261015-150236",
+      "RUN-20261124-140458-21cf5a06",
+      "RUN-20261124-141033-3356097a",
+      "RUN-20261124-141327-232666b8",
+      "RUN-20261124-141435-e1152264",
+      "RUN-20261124-141502-4cbacbdd",
+      "RUN-20261124-141518-710b457d"
+    ],
+    "md_pending_json_signed": [
+      "RUN-20261125-205955-21cf5a06",
+      "RUN-20261126-181546-3356097a",
+      "RUN-20261126-181710-232666b8",
+      "RUN-20261126-181743-e1152264",
+      "RUN-20261126-181807-4cbacbdd",
+      "RUN-20261126-181812-710b457d",
+      "RUN-20261126-205219-3356097a",
+      "RUN-20261126-205330-232666b8",
+      "RUN-20261126-205405-21cf5a06",
+      "RUN-20261126-205537-e1152264",
+      "RUN-20261126-205607-4cbacbdd",
+      "RUN-20261126-205617-710b457d"
+    ]
+  }
+}

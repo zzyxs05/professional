@@ -1,0 +1,76 @@
+﻿[
+  {
+    "label": "report",
+    "score": 88.0,
+    "judgeable_rate": 1.0,
+    "blocking": 0,
+    "applicable": 10.0,
+    "excluded_na": 0,
+    "badges": [
+      "����ͨ��"
+    ],
+    "rows": [
+      {
+        "criterion_id": "A-01",
+        "status": "���ַ���",
+        "weight": 1.0,
+        "points": 60.0
+      },
+      {
+        "criterion_id": "A-02",
+        "status": "����",
+        "weight": 1.0,
+        "points": 100.0
+      },
+      {
+        "criterion_id": "A-03",
+        "status": "����",
+        "weight": 1.0,
+        "points": 100.0
+      },
+      {
+        "criterion_id": "A-04",
+        "status": "����",
+        "weight": 1.0,
+        "points": 100.0
+      },
+      {
+        "criterion_id": "A-05",
+        "status": "����",
+        "weight": 1.0,
+        "points": 100.0
+      },
+      {
+        "criterion_id": "A-06",
+        "status": "����",
+        "weight": 1.0,
+        "points": 100.0
+      },
+      {
+        "criterion_id": "A-07",
+        "status": "���ַ���",
+        "weight": 1.0,
+        "points": 60.0
+      },
+      {
+        "criterion_id": "A-08",
+        "status": "���ַ���",
+        "weight": 1.0,
+        "points": 60.0
+      },
+      {
+        "criterion_id": "A-09",
+        "status": "����",
+        "weight": 1.0,
+        "points": 100.0
+      },
+      {
+        "criterion_id": "A-10",
+        "status": "����",
+        "weight": 1.0,
+        "points": 100.0
+      }
+    ],
+    "disclaimer": "�������շ֣����嵵��ǩ���̶�ӳ�����㣬�������ӻ��ȶԣ��ǿγ̳ɼ����������ʦ������Blocking δ����ʱ���þݴ��жϿɽ�����"
+  }
+]

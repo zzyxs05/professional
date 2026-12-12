@@ -1,0 +1,8 @@
+﻿{
+  "check": "test-integrity",
+  "summary": {
+    "python_files": 72,
+    "test_files": 14
+  },
+  "findings": []
+}

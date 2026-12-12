@@ -1,0 +1,25 @@
+﻿{
+  "check": "test-evidence",
+  "summary": {
+    "test_files": 14,
+    "python_test_cases": 134,
+    "js_test_cases": 0,
+    "run_records_found": 24,
+    "run_record_paths": [
+      "evidence/RUN-20261015-145016/report.json",
+      "evidence/RUN-20261015-145503/report.json",
+      "evidence/RUN-20261015-145536/report.json",
+      "evidence/RUN-20261015-150036/report.json",
+      "evidence/RUN-20261015-150127/report.json",
+      "evidence/RUN-20261015-150236/report.json",
+      "evidence/RUN-20261124-140458-21cf5a06/report.json",
+      "evidence/RUN-20261124-141033-3356097a/report.json",
+      "evidence/RUN-20261124-141327-232666b8/report.json",
+      "evidence/RUN-20261124-141435-e1152264/report.json"
+    ],
+    "weak_run_records": 0,
+    "placeholder_shells": 0,
+    "untested_modules": 0
+  },
+  "findings": []
+}

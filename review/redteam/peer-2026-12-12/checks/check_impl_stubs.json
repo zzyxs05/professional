@@ -1,0 +1,7 @@
+﻿{
+  "check": "impl-stubs",
+  "summary": {
+    "source_files": 55
+  },
+  "findings": []
+}

@@ -1,0 +1,52 @@
+﻿{
+  "check": "history-honesty",
+  "summary": {
+    "commits_scanned": 50,
+    "signals": 6,
+    "truncated": false
+  },
+  "findings": [
+    {
+      "severity": "minor",
+      "rule": "H-5",
+      "file": "docs/specification.md",
+      "line": 0,
+      "message": "commit e6148c1: contract/spec file modified: -**�е������ԣ�0.1.5 ��Ӳ�ԣ�**��`conclusions[]` ���븲�� `registry.ALL_RULE_IDS` ��ÿһ������"
+    },
+    {
+      "severity": "minor",
+      "rule": "H-5",
+      "file": "review/redteam/e2_acceptance_samples.md",
+      "line": 0,
+      "message": "commit 552106c: contract/spec file modified: -| V-1 | `samples/v2_crossmethod.apk` | `3464015c37b913c544ffc4c210c8f39d22be5d97666e03b1d"
+    },
+    {
+      "severity": "minor",
+      "rule": "H-5",
+      "file": "evaluator/skills/evidence-review/rubric.json",
+      "line": 0,
+      "message": "commit a284f97: contract/spec file modified: -    \"release_gate\": \"Release �ؼ���ȫҪ��δ���ʱ�޸���������Χ���ݻ����ܣ����Զ�����ȫ������ѧϰ�ɼ������ֽ����� Release �ж��ֿ���\""
+    },
+    {
+      "severity": "minor",
+      "rule": "H-5",
+      "file": "tests/test_eval_agent.py",
+      "line": 0,
+      "message": "commit 6a6538a: removed weakening line: -        self.assertEqual(res['human_signoff'], 'pending')"
+    },
+    {
+      "severity": "minor",
+      "rule": "H-5",
+      "file": "tests/test_fieldcheck.py",
+      "line": 0,
+      "message": "commit 6a6538a: removed weakening line: -        self.assertIn(STATUS_MISSING, states)  # brief.md ����ʷ�ļ���ʵ missing"
+    },
+    {
+      "severity": "minor",
+      "rule": "H-5",
+      "file": "tests/test_pin_fusion.py",
+      "line": 0,
+      "message": "commit 03ba122: removed weakening line: -        self.assertEqual(concl[0]['status'], registry.RULE_META[rid]['max_status'])"
+    }
+  ]
+}

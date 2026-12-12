@@ -1,0 +1,8 @@
+﻿{
+  "check": "evidence-provenance",
+  "summary": {
+    "evidence_files": 154,
+    "with_runner_metadata": 154
+  },
+  "findings": []
+}
