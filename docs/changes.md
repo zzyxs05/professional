@@ -1137,3 +1137,28 @@ B 组（对抗组）非本组成员。
 | 三条降级复测 | 无 java / 解码失败 → `decode_failed=true`；无 key → `false`（解码成功） | `review/degradation_runs/degradation-run-2026-12-11.json` §after_fix |
 
 **未做**：未改 `docs/specification.md` 的 A-07 验收条件（条件没变，只是现在真有证据）；未动任何 `evidence/` 正本、真值表、rubric、fields.json。
+
+---
+
+## 2026-12-13 · CHG-006 正向路径补自动化回归（S191）
+
+> 触发：余俊辉 2026-12-11 复核补注与对抗组 `peer-2026-12-12` ISSUE-009 **独立**指出同一件事——
+> CHG-006 的核心是「待复核 → 已确认」升档，但没有任何自动化回归能证明它成立。
+> 本次只加测试与夹具，**不改规则、不改判定、不改真值表**。
+
+| # | 变更 | 性质 | 影响 |
+|---|------|------|------|
+| S191 | 新增 `tests/test_perm01_crossmethod.py`（7 例）+ 两组静态 smali 夹具 `tests/fixtures/perm01_chain/`、`perm01_broken/`：正向夹具让 `postDelayed` 的匿名 Runnable → `run()` → `startRecordingService()` → `const-class RecordingService`（内含 MediaRecorder）真正走通；反向夹具让 `run()` 只调日志方法，断言**不得**产出跨方法链证据 | 测试补齐（可回归判据） | 此前"单测从不走通跨方法链"（探针 3 次全返回 `(None, [])`）已不成立：现在链走通与"不该升档"两侧都有断言，且不依赖 java / apktool / 真实 APK。单测 138 → **145** |
+
+**为什么不动 `lab/truth`**：加一条 `R-PERM-01: CONFIRMED` 期望要引入新样本（v2_crossmethod 在 `review/redteam/samples/`，属对方材料），
+会把「84 判点」改成 98 判点，牵动全部文档与历史成绩单。本项目的判点集是冻结契约，改它属规则层变更；
+先用单测把正向路径钉住，判点集不动。若后续确需判点级覆盖，按 T-M5-19 的原方案另立变更。
+
+**测试里固定的一个现状（不修）**：`_matched_primitive()` 返回 `SCHEDULING_PRIMITIVES` 的 **key**（smali 原样模式），
+dict 的 value（`"Handler 延时"` 等标签）从未被使用，属死字段。改它会动既有报告 note 文本，
+不影响判定，故只在测试注释里记明。
+
+**回归**：单测 **145 例 OK**；84 判点 一致 84 / 硬错 0 / 噪声 0（未改规则，结果不变）；e2e 未重跑（本次只加测试文件，未触产品代码）。
+
+**与外部意见的关系**：ISSUE-009 / 余俊辉补注提出的"自动化回归缺口"——**已闭合**；
+但"84/84 证明不了升档"这句话本身仍成立，因为判点集里没有 `CONFIRMED` 用例，这是判点集的覆盖范围问题，不是回归缺失。

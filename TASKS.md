@@ -124,7 +124,7 @@ E1/E2/E3 的共同要求：交互当场填 `docs/events.md`，不预填对方结
 | T-M4-07 | OBS-5 修复的复核   | 余俊辉 | 84 判点一致 84、硬错 0，已复核                  | 已完成 |
 | T-M5-09 | 评价 Agent 重构的复核  | 余俊辉 | 当时 91 单测（现为 134）+ 双模式 6/6 校准 + 84 判点，判定指纹稳定，已签署 | 已完成 |
 | T-M5-16 | 修 F-1/F-2：降级运行时 `coverage.decode_failed` 被硬置 false，且对应单测是同义反复 | 周宗正 | ① 改 `cli.py::cmd_analyze` 一行为 `not decode.ok`；② 把 `tests/test_degradation.py::TestDecodeFailedCoverage` 改成调用真实失败分支（或抽成纯函数再测），不再自造 dict 自断言；③ 重跑三条降级演练确认字段与 `decode_note` 一致；④ 重跑 84 判点与 e2e（A-07/A-09）；⑤ `docs/changes.md` 记一条并升版本 | 已完成 2026-12-11（`changes.md` S190/S190-2；单测 138、84 判点 84、e2e PASS；复测见 `review/degradation_runs/degradation-run-2026-12-11.json` §after_fix） |
-| T-M5-19 | CHG-006 正向路径（待复核→已确认）补自动化回归 | 周宗正 | ① `lab/truth` 增一条 `R-PERM-01: EXPECTED_HIT:CONFIRMED` 用例（或把 v2_crossmethod 纳入 lab/apks）；② 使 `truth_check` 能跑到该样本；③ 单测里让 `_resolve_cross_method` 真的走通一次（现有 3 例均返回 `(None, [])`）；④ 重跑 84+1 判点并记 changes | 待执行（余俊辉 2026-12-11 复核补注 + 对抗组 ISSUE-009 双方独立提出） |
+| T-M5-19 | CHG-006 正向路径（待复核→已确认）补自动化回归 | 周宗正 | ① `lab/truth` 增一条 `R-PERM-01: EXPECTED_HIT:CONFIRMED` 用例（或把 v2_crossmethod 纳入 lab/apks）；② 使 `truth_check` 能跑到该样本；③ 单测里让 `_resolve_cross_method` 真的走通一次（现有 3 例均返回 `(None, [])`）；④ 重跑 84+1 判点并记 changes | 已完成 2026-12-13（走 ③ 单测路线：新增 `tests/test_perm01_crossmethod.py` 7 例 + 正/反两组 smali 夹具，链真走通且反向不得升档；单测 138→145；`changes.md` S191。① ② 未做：判点集是冻结契约，加样本会把 84 改 98，牵动全部历史成绩单，另立变更再议） |
 | T-M5-20 | 链锚点标明「rebuilt 版」行号 | 周宗正 | ① `R-PERM-01`/`R-NET-01` 的 `location` 或 snippet 补 `.method` 行与「rebuilt 版」标注；② 说明 rebuilt 比 apktool 原始 manifest 多一行 `uses-sdk`（余俊辉实测差 1 行）；③ 不改判定 | 待执行（ISSUE-008 / N-1 / 余俊辉 §项3 三处独立命中） |
 
 ---
