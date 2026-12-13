@@ -1,0 +1,12 @@
+﻿{
+  "check": "repo-artifacts",
+  "summary": {
+    "tracked_files": 553,
+    "artifact_findings": 0,
+    "sourceless_pyc": 0,
+    "secret_findings": 0,
+    "gitignore_present": true,
+    "gitignore_covered_tokens": 2
+  },
+  "findings": []
+}

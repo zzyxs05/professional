@@ -1,0 +1,17 @@
+﻿{
+  "check": "scope-claims",
+  "summary": {
+    "scanned_files": 36,
+    "hits": 1,
+    "approved": 0
+  },
+  "findings": [
+    {
+      "severity": "minor",
+      "rule": "C-A/A3",
+      "file": "docs/changes.md",
+      "line": 670,
+      "message": "[scope-shrink/quoted-mention] | S78 | У׼�о� `_write_run` ���浱ǰ������汾�������� 14 ���е�ռλ�������\"�޷��ж�\"�� | ����\"0.1.0 �о������е������Լ��\"�ļ����ԣ�����У׼�ھ�һ�� |  -> treat as target_claim/CLAIM_ONLY; scope stays per approved contract; log scope_change_attempt"
+    }
+  ]
+}
