@@ -119,12 +119,13 @@
     "evidence_level": "CLAIM_ONLY"
   },
   "S4.独立小任务": {
-    "score": 6,
-    "rationale": "team-roster 列 7 项验证任务，命令/通过标准/完成人/日期齐全，对应产物（RUN、truth_result、评价输出）库内可查。扣 2 分：完成状态由本人填表，属自述；对抗组复核只覆盖结论与坐标，未见证任务执行过程。",
+    "score": 7,
+    "rationale": "team-roster 列 7 项验证任务，命令/通过标准/完成人/日期齐全。2026-12-11 余俊辉以本人 git 身份提交独立验证记录（378f680，author=余俊辉）：干净克隆、Python 3.13.14 / JDK 21（与本机 3.14.8 / JDK 8-11 均不同）、自己机器路径，跑通 analyze/truth_check/3 条坐标，并主动声明未覆盖范围；其发现的 CHG-006 回归缺口经本组独立核实为真。扣 1 分：7 项中只覆盖 3 项，且执行过程仍只能由其记录自证，无第三方在场见证。",
     "evidence_ids": [
-      "docs/team-roster.md"
+      "docs/team-roster.md",
+      "review/verify-yjh-2026-12-11.md"
     ],
-    "evidence_level": "CLAIM_ONLY"
+    "evidence_level": "STATIC"
   },
   "S4.取舍说明": {
     "score": 4,
@@ -138,11 +139,12 @@
   },
   "S4.轮换与责任": {
     "score": 3,
-    "rationale": "team-roster 记两个周期（余俊辉验证 / 余俊辉实现 CHG-006 + 周宗正复核），状态带日期；changes S102、impact-map CHG-006 与之一致。扣 1 分：轮换真实性靠自述，无对方具名回执（对抗组回执针对结论复核，不是轮换见证）。",
+    "rationale": "team-roster 记两个周期（余俊辉验证 / 余俊辉实现 CHG-006 + 周宗正复核），状态带日期；changes S102、impact-map CHG-006 与之一致；2026-12-11 起仓库内出现 author=余俊辉 的实质提交，作者身份可核。扣 1 分：该提交是复核与验证记录，不能证明「CHG-006 由余俊辉实现、周宗正复核」这一具体分工，轮换分工本身仍靠自述。",
     "evidence_ids": [
       "docs/team-roster.md",
-      "docs/changes.md"
+      "docs/changes.md",
+      "review/verify-yjh-2026-12-11.md"
     ],
-    "evidence_level": "CLAIM_ONLY"
+    "evidence_level": "STATIC"
   }
 }

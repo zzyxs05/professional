@@ -64,6 +64,9 @@ python cli.py reset # 清解码缓存，不动 evidence
 | I-6 | B2 的疑点数量每次运行会波动（同一输入可能 0—N 条） | `R-B-*` 待复核条数每次都不同；14 条规则的结论不受影响 | 这是 LLM 生成的特点，已在报告里声明；要比对稳定性就看 A 通道 |
 | I-7 | 真实第三方应用只在本地分析，需教师批准 | — | 合规边界 |
 | I-8 | 做过 R-1 横向评测（4 模型 × 13 样本，见 `review/model_eval/`），但差异不足以选赢家 | 不能说"选了最好的模型" | 原选型 `mimo-v2.6-flash` 不推翻，只到"能用" |
+| I-9 | `R-PERM-01` / `R-NET-01` 的 `location` 指向**产物内** `decode/AndroidManifest.rebuilt.xml`（或方法体内指令行），与 apktool 原始 manifest **差 1 行**（rebuilt 版多一行 `uses-sdk`）；`R-PERM-01` 的链锚点还可能落在 `.locals` 而非指令行 | 按同名文件打开会差一行、需上翻几行才能确认归属 | 复现时以 `decode/AndroidManifest.rebuilt.xml` 为准；这类差异属可复核性小坑，不是判错（对家 ISSUE-008 / 复核底稿 N-1 / 余俊辉抽查三处独立命中，登记 T-M5-20） |
+| I-10 | 201 条「无法判定」共用同一句 notes，分不清「样本本就没有该结构」与「判据太窄没覆盖到」 | 复核者只能看 `missing_evidence` 与规则 id 自行推断 | 属表述粒度问题，未改（改动会动 24 份正本的 notes 文本，须升版本并重出正本）；见对家 ISSUE-003 |
+| I-11 | 旧 checkout 下按工作树验 B2 原始片段哈希可能假失败（CRLF 差异，实测 18 份中 13 份） | 会把「验不过」误读成「证据被改」 | 验哈希用新 clone 或 `git cat-file`/blob 内容，不要用本地工作树；见对家 ISSUE-006 |
 
 另外几条要提前知道：
 
