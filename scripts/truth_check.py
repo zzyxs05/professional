@@ -168,9 +168,14 @@ def main():
         head = subprocess.check_output(
             ['git', 'rev-parse', '--short', 'HEAD'], cwd=PROJECT_ROOT,
             stderr=subprocess.DEVNULL).decode('utf-8', 'replace').strip()
-        dirty = bool(subprocess.check_output(
+        # 输出文件自己在写之前就是"未提交改动"，如果把它算进 dirty，
+        # 成绩单会永远带 -dirty、锚点失去意义（ISSUE-007 的延伸）。
+        # 只排除这一个输出路径，其余任何未提交改动照常标 -dirty。
+        out_rel = os.path.relpath(os.path.abspath(args.out), PROJECT_ROOT).replace('\\', '/')
+        status_lines = subprocess.check_output(
             ['git', 'status', '--porcelain'], cwd=PROJECT_ROOT,
-            stderr=subprocess.DEVNULL).strip())
+            stderr=subprocess.DEVNULL).decode('utf-8', 'replace').splitlines()
+        dirty = any(out_rel not in line for line in status_lines if line.strip())
         commit = head + ('-dirty' if dirty else '')
     except (OSError, subprocess.CalledProcessError):
         commit = 'unavailable'
