@@ -1175,3 +1175,19 @@ dict 的 value（`"Handler 延时"` 等标签）从未被使用，属死字段�
 | S192-2 | **ISSUE-007**：`scripts/truth_check.py` 的成绩单增记 `command` / `finished_at` / `python` / `platform` / `out` / `exit_code`，`commit` 仍按工作树实况带 `-dirty` 标记 | 可复核性增强 | 复核者不用再猜"跑的是什么命令、什么时候、退出码几"；判点、判据、结论一字未改 |
 
 **回归**：单测 145 例 OK（本次未触测试与产品代码，仅脚本输出字段）；重新生成 `review/truth_result.json` 后 84 一致 / 硬错 0 / 噪声 0。
+
+---
+
+## 2026-12-13 · 单测数量表述统一（S193）
+
+> 触发：同日 r5 复核发现 S181 把"现为 134"写进了多份现状性表述，而当日 S190/S191 已把单测推到 145。
+> 只改"现状"口径，历史值与对方文件一律不动。
+
+| # | 变更 | 性质 | 影响 |
+|---|------|------|------|
+| S193 | `AGENTS.md` 常用命令注释、`README.md`、`HARNESS.md` §测试行与验收行、`GLOBAL.md` §7 质量门、`handoff/README.md` §3、`PLAN.md` M3、`docs/impact-map.md` 三处、`docs/requirement-change-archive.md` —— 现状单测数 134 → **145**（94 + 19 降级 + 25 runner + 7 跨方法链），运行正本指向 `review/test_runs/unittest-2026-12-13.md` | 事实校正 | 读者不再按 134 核；历史记录里的"当时 94 / 当时 124"等仍保留原值 |
+
+**不改**：`review/redteam/peer-2026-12-12/REPORT.md`（对方文件，其中 134 是其评价当时的实况）、
+`docs/impact-map.md` 余俊辉 2026-12-11 补注里的"跑完 134 单测"（他当时确实跑的是 134 例）。
+
+**回归**：本次只改文档表述，未触代码与测试；单测 145 例 OK 已由 `review/test_runs/unittest-2026-12-13.md` 固定。

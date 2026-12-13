@@ -37,7 +37,7 @@ python cli.py reset # 清解码缓存，不动 evidence
 | 结论和真值是否一致 | `python scripts/truth_check.py` | 84 个判点全一致，硬错 0，噪声 0 |
 | 端到端能不能跑通 | `python scripts/e2e.py` | A-01 全样本受理；A-09 两次运行一致 |
 | 评价器是否正常 | `python cli.py evaluate --run <RUN>` | 四状态之一 + 引用校验 |
-| 单元测试 | `python -m unittest discover -s tests` | 134 个全过；本组最近一次运行正本见 `review/test_runs/unittest-2026-12-10.md`（含命令、Python 版本、退出码、`Ran 134 tests … OK` 原文） |
+| 单元测试 | `python -m unittest discover -s tests` | 145 个全过；本组最近一次运行正本见 `review/test_runs/unittest-2026-12-13.md`（含 commit 锚点、Python 版本、退出码、`Ran 145 tests … OK` 原文） |
 
 ## 4. 重置
 
