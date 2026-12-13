@@ -1,6 +1,12 @@
 {
   "rule_pack": "0.1.8",
-  "commit": "dda2c1e",
+  "commit": "7933479",
+  "command": "python scripts/truth_check.py --no-run",
+  "finished_at": "2026-12-13T06:02:06Z",
+  "python": "3.14.8",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "out": "C:\\Users\\shixz\\Desktop\\study\\zhuan\\review\\truth_result.json",
+  "exit_code": 0,
   "summary": {
     "samples": {
       "bad01": {
