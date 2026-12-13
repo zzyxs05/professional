@@ -1162,3 +1162,16 @@ dict 的 value（`"Handler 延时"` 等标签）从未被使用，属死字段�
 
 **与外部意见的关系**：ISSUE-009 / 余俊辉补注提出的"自动化回归缺口"——**已闭合**；
 但"84/84 证明不了升档"这句话本身仍成立，因为判点集里没有 `CONFIRMED` 用例，这是判点集的覆盖范围问题，不是回归缺失。
+
+---
+
+## 2026-12-13 · 处置对抗组两条 Minor（S192）
+
+> 触发：`review/redteam/peer-2026-12-12.md` 的 ISSUE-005、ISSUE-007。两条都不改判定，只补可复核性。
+
+| # | 变更 | 性质 | 影响 |
+|---|------|------|------|
+| S192-1 | **ISSUE-005**：`review/evaluation/peer-blitzspaher-professionImprovement-b00b84d/` 新增 `NOTICE.md` 首屏提示——该次 peer 评价的契约 `approved_by=pending`，86/100 是分项参照、不是成绩、不构成受控互评 | 缺口标注 | 历史产物不改写，只在其旁说明可主张与不可主张的边界 |
+| S192-2 | **ISSUE-007**：`scripts/truth_check.py` 的成绩单增记 `command` / `finished_at` / `python` / `platform` / `out` / `exit_code`，`commit` 仍按工作树实况带 `-dirty` 标记 | 可复核性增强 | 复核者不用再猜"跑的是什么命令、什么时候、退出码几"；判点、判据、结论一字未改 |
+
+**回归**：单测 145 例 OK（本次未触测试与产品代码，仅脚本输出字段）；重新生成 `review/truth_result.json` 后 84 一致 / 硬错 0 / 噪声 0。

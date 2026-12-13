@@ -14,8 +14,10 @@
 """
 
 import argparse
+import datetime
 import json
 import os
+import platform
 import subprocess
 import sys
 import tempfile
@@ -174,13 +176,25 @@ def main():
         commit = 'unavailable'
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    exit_code = 0 if summary['hard_errors'] == 0 else 1
+    # 对抗组 peer-2026-12-12 ISSUE-007：成绩单只有 rule_pack 与 commit，
+    # 没有命令、时间、退出码，复核者无法判断"跑的是什么、什么时候跑的、退出码几"。
+    meta = {
+        'rule_pack': registry.RULE_PACK_VERSION,
+        'commit': commit,
+        'command': ' '.join(['python', os.path.relpath(__file__, PROJECT_ROOT).replace('\\', '/')]
+                            + sys.argv[1:]),
+        'finished_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'python': sys.version.split()[0],
+        'platform': platform.platform(),
+        'out': args.out,
+        'exit_code': exit_code,
+    }
     with open(args.out, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump({'rule_pack': registry.RULE_PACK_VERSION,
-                   'commit': commit,
-                   'summary': summary, 'details': all_points}, f,
+        json.dump(dict(meta, summary=summary, details=all_points), f,
                   ensure_ascii=False, indent=2)
     print('[out] %s' % args.out)
-    return 0 if summary['hard_errors'] == 0 else 1
+    return exit_code
 
 
 if __name__ == '__main__':
