@@ -124,6 +124,8 @@ E1/E2/E3 的共同要求：交互当场填 `docs/events.md`，不预填对方结
 | T-M4-07 | OBS-5 修复的复核   | 余俊辉 | 84 判点一致 84、硬错 0，已复核                  | 已完成 |
 | T-M5-09 | 评价 Agent 重构的复核  | 余俊辉 | 当时 91 单测（现为 134）+ 双模式 6/6 校准 + 84 判点，判定指纹稳定，已签署 | 已完成 |
 | T-M5-16 | 修 F-1/F-2：降级运行时 `coverage.decode_failed` 被硬置 false，且对应单测是同义反复 | 周宗正 | ① 改 `cli.py::cmd_analyze` 一行为 `not decode.ok`；② 把 `tests/test_degradation.py::TestDecodeFailedCoverage` 改成调用真实失败分支（或抽成纯函数再测），不再自造 dict 自断言；③ 重跑三条降级演练确认字段与 `decode_note` 一致；④ 重跑 84 判点与 e2e（A-07/A-09）；⑤ `docs/changes.md` 记一条并升版本 | 已完成 2026-12-11（`changes.md` S190/S190-2；单测 138、84 判点 84、e2e PASS；复测见 `review/degradation_runs/degradation-run-2026-12-11.json` §after_fix） |
+| T-M5-19 | CHG-006 正向路径（待复核→已确认）补自动化回归 | 周宗正 | ① `lab/truth` 增一条 `R-PERM-01: EXPECTED_HIT:CONFIRMED` 用例（或把 v2_crossmethod 纳入 lab/apks）；② 使 `truth_check` 能跑到该样本；③ 单测里让 `_resolve_cross_method` 真的走通一次（现有 3 例均返回 `(None, [])`）；④ 重跑 84+1 判点并记 changes | 待执行（余俊辉 2026-12-11 复核补注 + 对抗组 ISSUE-009 双方独立提出） |
+| T-M5-20 | 链锚点标明「rebuilt 版」行号 | 周宗正 | ① `R-PERM-01`/`R-NET-01` 的 `location` 或 snippet 补 `.method` 行与「rebuilt 版」标注；② 说明 rebuilt 比 apktool 原始 manifest 多一行 `uses-sdk`（余俊辉实测差 1 行）；③ 不改判定 | 待执行（ISSUE-008 / N-1 / 余俊辉 §项3 三处独立命中） |
 
 ---
 
@@ -135,6 +137,8 @@ E1/E2/E3 的共同要求：交互当场填 `docs/events.md`，不预填对方结
 | T-M5-07 | 13 条决策复核签字 | 2026-11-18 | `docs/decision-log.md`：余俊辉具名 + 日期 |
 | T-M5-13 | 6 份评价输出本组复核 | 2026-11-18 | `docs/signoff.md`（原 `review/evaluation/SIGNOFF.md` 已删，签署统一到唯一台账） |
 | T-M5-15 | 对抗组独立复现 fd9efb8 快照 | 2026-12-11 | `review/redteam/repro_2026-12-11.md` + `repro_runs/fd9efb8/`（6 个 RUN + 真值成绩单）；我方复算 `review/redteam/repro_artifact_check_2026-12-11.md`：结论集指纹 6/6 一致、逐字段相同 |
+| T-M5-17 | 余俊辉独立验证（作者身份 + 自己机器上的记录） | 2026-12-11 | 提交 `378f680`（author=余俊辉）+ `review/verify-yjh-2026-12-11.md`（干净克隆 `0af2822`、analyze/truth_check/3 条坐标抽查、未覆盖范围如实写明）+ `docs/impact-map.md` CHG-006 复核补注 |
+| T-M5-18 | 对抗组用自建评价器评价本项目 | 2026-12-12 | `review/redteam/peer-2026-12-12.md` + `peer-2026-12-12/`（10 项机械检查、独立复算、报告）；快照 `0af2822`，契约 pending；10 项 符合 7 / 部分符合 3、Major 2 / Minor 7、参照分 88.0（非成绩） |
 
 注：T-M5-13 签的是 05:26 那批。08:58 那批的处置见 T-M5-14——评价输出后改定为测试产物、不纳入签署台账，相关 EVAL 文件已于 2026-11-26 清理。
 
