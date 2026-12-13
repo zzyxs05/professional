@@ -11,11 +11,11 @@ r3（12-10）之后进来了三份外部证据：对抗组复现（12-11）、�
 
 | 子项 | r3 | r4 | 依据 |
 |---|---|---|---|
-| S1.变化修复 | 8/8 | **7/8** | CHG-006 的正向路径（待复核→已确认）无自动化回归：`lab/truth` 六个样本 `R-PERM-01` 只有 `SILENT`/`HIT:REVIEW`、**无 `CONFIRMED`**；单测探针显示 `_resolve_cross_method` 被调 3 次全返回 `(None, [])`；v2 样本在 `review/redteam/samples/`，`truth_check` 跑不到。余俊辉与对抗组（ISSUE-009）**独立**提出，已登记 T-M5-19 |
+| S1.变化修复 | 8/8 | 7/8 → **8/8（当日补测后恢复）** | CHG-006 的正向路径（待复核→已确认）无自动化回归：`lab/truth` 六个样本 `R-PERM-01` 只有 `SILENT`/`HIT:REVIEW`、**无 `CONFIRMED`**；单测探针显示 `_resolve_cross_method` 被调 3 次全返回 `(None, [])`；v2 样本在 `review/redteam/samples/`，`truth_check` 跑不到。余俊辉与对抗组（ISSUE-009）**独立**提出——当日已用单测闭合（T-M5-19 / S191），见 §5 |
 | S3.实际复核 | 3/4 | **4/4** | 第三方判断已成立：对抗组 12-12 用**自己的评价器**（自建 skill v0.6.4）做 10 项检查 + 独立复算，9 条 ISSUE；本组余俊辉以自己的 git 身份提交独立验证。边界仍注明：对方契约 `approved_by=pending`，属第三方单快照评价、不是受控互评 |
 | 其余 13 项 | — | 不变 | 无新证据 |
 
-**合计仍为 91 / 100**（加分与减分相抵，不是"白忙"——两条都是真实评价变化）。
+**当日合计 91 / 100**（加分与减分相抵）；同日补测后为 **92 / 100**，见 §5。
 
 ## 2. 六个正本
 
@@ -59,3 +59,19 @@ python cli.py evaluate --apply-scores review/evaluation/self-2026-12-13-r4/EVAL-
 ```
 
 > 评价输出是测试产物，不进签署台账。91 分是 harness 依证据满足度给的分项参照；教师复评为最终。
+
+## 5. 补记（2026-12-13 晚，S191）
+
+ISSUE-009 / 余俊辉补注指出的「CHG-006 正向路径无自动化回归」已在当日闭合，走的是单测路线而非改判点集：
+
+- 新增 `tests/test_perm01_crossmethod.py` 7 例 + 正/反两组静态 smali 夹具：正向让
+  `postDelayed` → 匿名 Runnable → `run()` → `startRecordingService()` → `const-class RecordingService`
+  真正走通；反向只调日志方法，断言不得产出跨方法链证据（控制组）；
+- 单测 138 → **145**（干净 commit `70334d9` 上跑，见 `review/test_runs/unittest-2026-12-13.md`）；
+- 84 判点未变（84 一致 / 硬错 0 / 噪声 0），因为没动规则与真值表；
+- `lab/truth` 未加 `CONFIRMED` 用例——那会把判点集从 84 改到 98、牵动全部历史成绩单，
+  属契约层变更，留作另立变更（`docs/changes.md` S191 写明理由）。
+
+据此 S1.变化修复 7 → **8**，合计 **92 / 100**。仍未闭合的外部意见：ISSUE-003（表述粒度）、
+ISSUE-005（12-09 历史 EVAL 缺首屏提示）、ISSUE-007（`truth_result.json` 缺命令/时间/退出码）、
+ISSUE-008（锚点未标 rebuilt 行号，T-M5-20）。

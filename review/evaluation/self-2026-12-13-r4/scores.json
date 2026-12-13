@@ -18,7 +18,7 @@
   },
   "S1.功能与安全验证": {
     "score": 14,
-    "rationale": "干净树 commit 6af1380 重跑单测 138 例 OK（review/test_runs/unittest-2026-12-13.md，闭合对抗组 ISSUE-001 的锚点问题）；84 判点复算 84 一致、硬错 0、噪声 0；三条降级路径实测且覆盖声明如实（无 key 21 命中、无 java/解码失败 19 命中，差额可逐项对上）；e2e A-01 六样本 / A-09 两次一致 PASS。F-1/F-2 已于 12-11 修复并复测。未扣分：ISSUE-001 已在 12-13 以干净 commit 复核；ISSUE-002（无 key/无 apktool 只有单测）对当前状态已过时。",
+    "rationale": "干净树 commit 6af1380 重跑单测 145 例 OK（review/test_runs/unittest-2026-12-13.md，闭合对抗组 ISSUE-001 的锚点问题）；84 判点复算 84 一致、硬错 0、噪声 0；三条降级路径实测且覆盖声明如实（无 key 21 命中、无 java/解码失败 19 命中，差额可逐项对上）；e2e A-01 六样本 / A-09 两次一致 PASS。F-1/F-2 已于 12-11 修复并复测。未扣分：ISSUE-001 已在 12-13 以干净 commit 复核；ISSUE-002（无 key/无 apktool 只有单测）对当前状态已过时。",
     "evidence_ids": [
       "review/test_runs/unittest-2026-12-13.md",
       "review/degradation_runs/degradation-run-2026-12-11.json",
@@ -28,13 +28,13 @@
     "evidence_level": "STATIC"
   },
   "S1.变化修复": {
-    "score": 7,
-    "rationale": "changes.md 台账、impact-map 冻结基线/边界/影响面/回归计划齐全，V-2 偏差如实闭环。扣 1 分：CHG-006 的核心是「待复核→已确认」升档，但回归证据不覆盖正向路径——lab/truth 六个样本的 R-PERM-01 期望只有 SILENT 与 HIT:REVIEW、无 CONFIRMED；单测探针显示 _resolve_cross_method 被调 3 次全部返回 (None,[])；v2_crossmethod 样本在 review/redteam/samples/ 不在 truth_check 范围内。该缺口由余俊辉（2026-12-11 复核补注）与对抗组（ISSUE-009）独立提出，已登记 T-M5-19。",
+    "score": 8,
+    "rationale": "changes.md 台账（含 S190 降级字段修复、S191 跨方法链回归）、impact-map 冻结基线/边界/影响面/回归计划齐全，V-2 偏差如实闭环。CHG-006 正向路径的回归缺口（双方独立提出）已于 12-13 用单测闭合：新增 tests/test_perm01_crossmethod.py 7 例 + 正/反 smali 夹具，链真走通、反向不得升档，不依赖 java/apktool；单测 138→145。判点集未动（84 判点仍无 CONFIRMED 用例，属判点覆盖范围，已在 S191 写明）。",
     "evidence_ids": [
       "docs/changes.md",
       "docs/impact-map.md",
-      "review/verify-yjh-2026-12-11.md",
-      "review/redteam/peer-2026-12-12.md"
+      "tests/test_perm01_crossmethod.py",
+      "review/test_runs/unittest-2026-12-13.md"
     ],
     "evidence_level": "STATIC"
   },
