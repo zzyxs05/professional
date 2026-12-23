@@ -1,11 +1,11 @@
 {
   "rule_pack": "0.1.8",
-  "commit": "7933479",
+  "commit": "1e06e0c",
   "command": "python scripts/truth_check.py --no-run",
-  "finished_at": "2026-12-13T06:02:06Z",
-  "python": "3.14.8",
-  "platform": "Windows-11-10.0.26300-SP0",
-  "out": "C:\\Users\\shixz\\Desktop\\study\\zhuan\\review\\truth_result.json",
+  "finished_at": "2026-12-23T06:08:14Z",
+  "python": "3.13.14",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "out": "D:\\大学材料\\课程文件\\专业能力提升\\professional\\review\\truth_result.json",
   "exit_code": 0,
   "summary": {
     "samples": {

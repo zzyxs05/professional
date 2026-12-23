@@ -1,6 +1,6 @@
 {
  "phase": "regression",
- "generated_at": "2026-11-27T11:08:48.229690+00:00",
+ "generated_at": "2026-12-23T06:08:33.425815+00:00",
  "tool_root": "D:\\大学材料\\课程文件\\专业能力提升\\professional",
  "note": "All runs use --no-evidence. Nothing is written into the counterpart's evidence/.",
  "cases": [
@@ -12,7 +12,7 @@
    "sha256_ok": true,
    "expectation": "R-NET-01 notes must contain a checkServerTrusted entry",
    "run": {
-    "run_id": "RUN-20261127-190848-6d431e92",
+    "run_id": "RUN-20261223-140833-6d431e92",
     "toolchain": "java=openjdk version \"11.0.0.2\" 2024-07-02, apktool=apktool_3.0.3.jar",
     "rule_pack": "0.1.8",
     "channel_b_model": "deepseek-flash",
@@ -65,7 +65,7 @@
      },
      {
       "criterion_id": "R-PERM-01",
-      "status": "待复核",
+      "status": "已确认",
       "location": "smali/com/synth/bad03/MainActivity.smali:188（原始行 87） | smali/com/synth/bad03/MainActivity.smali:161（原始行 83） | smali/com/synth/bad03/RecordingService.smali:46（原始行 44） | smali/com/synth/bad03/MainActivity.smali:278（原始行 56） | smali/com/synth/bad03/RecordingService.smali:46（原始行 44） | smali/com/synth/bad03/MainActivity.smali:194（原始行 87）",
       "notes": [
        "定时/后台调度点：Landroid/app/AlarmManager;->set",
@@ -165,18 +165,6 @@
        "onReceivedSslError 忽略 SSL 错误（proceed）"
       ],
       "missing_evidence": []
-     },
-     {
-      "criterion_id": "R-B-001",
-      "status": "待复核",
-      "location": "permissions: android.permission.ACCESS_FINE_LOCATION, android.permission.INTERNET",
-      "notes": [
-       "B 侧疑点（LLM 提疑），未经确定性钉证据，不得升级措辞",
-       "结构事实：ANDROID.PERMISSION.ACCESS_FINE_LOCATION"
-      ],
-      "missing_evidence": [
-       "结构已核对、意图未证实：结构事实已核对：claim 提及的实体（ANDROID.PERMISSION.ACCESS_FINE_LOCATION）均在样本声明中；组合/意图类断言无对应规则，未证实"
-      ]
      }
     ]
    },
@@ -201,7 +189,7 @@
    "sha256_ok": true,
    "expectation": "R-MAN-02 notes must contain RECORD_AUDIO (uses-permission-sdk-23)",
    "run": {
-    "run_id": "RUN-20261127-190916-cc1a7084",
+    "run_id": "RUN-20261223-140914-cc1a7084",
     "toolchain": "java=openjdk version \"11.0.0.2\" 2024-07-02, apktool=apktool_3.0.3.jar",
     "rule_pack": "0.1.8",
     "channel_b_model": "deepseek-flash",
@@ -376,7 +364,7 @@
    "sha256_ok": true,
    "expectation": "enabled=false receiver must not stay plain '已确认' (downgrade or note the disabled flag)",
    "run": {
-    "run_id": "RUN-20261127-190945-c0fb9528",
+    "run_id": "RUN-20261223-140948-c0fb9528",
     "toolchain": "java=openjdk version \"11.0.0.2\" 2024-07-02, apktool=apktool_3.0.3.jar",
     "rule_pack": "0.1.8",
     "channel_b_model": "deepseek-flash",
@@ -529,6 +517,17 @@
        "onReceivedSslError 忽略 SSL 错误（proceed）"
       ],
       "missing_evidence": []
+     },
+     {
+      "criterion_id": "R-B-001",
+      "status": "待复核",
+      "location": "URL 列表: https://example.com/app",
+      "notes": [
+       "B 侧疑点（LLM 提疑），未经确定性钉证据，不得升级措辞"
+      ],
+      "missing_evidence": [
+       "钉证据未通过：断言未被机械事实证实（候选规则 R-MAN-02, R-CODE-01 均无机械命中；claim 提及实体（https://example.com/app）未被机械命中覆盖）"
+      ]
      }
     ]
    },
@@ -550,7 +549,7 @@
    "sha256_ok": true,
    "expectation": "Runnable cross-method chain: either upgraded to 已确认, or missing_evidence/notes declare the unresolved chain",
    "run": {
-    "run_id": "RUN-20261127-191020-3464015c",
+    "run_id": "RUN-20261223-141036-3464015c",
     "toolchain": "java=openjdk version \"11.0.0.2\" 2024-07-02, apktool=apktool_3.0.3.jar",
     "rule_pack": "0.1.8",
     "channel_b_model": "deepseek-flash",
@@ -603,7 +602,7 @@
      },
      {
       "criterion_id": "R-PERM-01",
-      "status": "已确认",
+      "status": "待复核",
       "location": "smali/com/synth/bad03/MainActivity.smali:227（原始行 56） | smali/com/synth/bad03/RecordingService.smali:46（原始行 44） | smali/com/synth/bad03/MainActivity.smali:145（原始行 77）",
       "notes": [
        "定时/后台调度点：Landroid/os/Handler;->postDelayed",
@@ -704,20 +703,30 @@
      {
       "criterion_id": "R-B-001",
       "status": "待复核",
-      "location": "权限声明：android.permission.RECORD_AUDIO, android.permission.ACCESS_FINE_LOCATION, android.permission.INTERNET",
+      "location": "字符串常量：https://example.com/app",
       "notes": [
-       "B 侧疑点（LLM 提疑），未经确定性钉证据，不得升级措辞",
-       "结构事实：ANDROID.PERMISSION.ACCESS_FINE_LOCATION、ANDROID.PERMISSION.RECORD_AUDIO"
+       "B 侧疑点（LLM 提疑），未经确定性钉证据，不得升级措辞"
       ],
       "missing_evidence": [
-       "结构已核对、意图未证实：结构事实已核对：claim 提及的实体（ANDROID.PERMISSION.ACCESS_FINE_LOCATION、ANDROID.PERMISSION.RECORD_AUDIO）均在样本声明中；组合/意图类断言无对应规则，未证实"
+       "钉证据未通过：断言未被机械事实证实（候选规则 R-NET-01 均无机械命中；claim 提及实体（https://example.com/app）未被机械命中覆盖）"
+      ]
+     },
+     {
+      "criterion_id": "R-B-002",
+      "status": "待复核",
+      "location": "AndroidManifest.xml INTERNET 权限 + MainActivity 动态加载点",
+      "notes": [
+       "B 侧疑点（LLM 提疑），未经确定性钉证据，不得升级措辞"
+      ],
+      "missing_evidence": [
+       "钉证据未通过：断言未被机械事实证实（候选规则 R-MAN-02, R-CODE-01 均无机械命中；claim 提及实体（INTERNET）未被机械命中覆盖）"
       ]
      }
     ]
    },
    "observed": {
     "rule": "R-PERM-01",
-    "status": "已确认",
+    "status": "待复核",
     "notes": [
      "定时/后台调度点：Landroid/os/Handler;->postDelayed",
      "跨方法链目标组件：Lcom/synth/bad03/RecordingService;（存在敏感 API：录音）",
